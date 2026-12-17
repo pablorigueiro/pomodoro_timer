@@ -14,10 +14,44 @@
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
-  <main>
-    <h1>Pomodoro Timer</h1>
-    <!-- Aquí irán el temporizador, los botones y el contador de pomodoros -->
+<!-- data-modo: lo usa tokens.css para cambiar el color de acento (trabajo / descanso).
+     data-estado: inicial | corriendo | pausado. Lo cambiará app.js y lo usará styles.css. -->
+<body data-modo="trabajo" data-estado="inicial">
+  <!-- Cabecera discreta: solo el nombre de la app (los ajustes están fuera del MVP) -->
+  <header class="cabecera">
+    <h1 class="cabecera__titulo">Pomodoro Timer</h1>
+  </header>
+
+  <main class="temporizador">
+    <!-- Selector de modo: radios nativos dentro de un fieldset.
+         "Elige una opción de dos" es justo lo que es un grupo de radios.
+         app.js pondrá disabled en el fieldset mientras el reloj corre. -->
+    <fieldset class="selector-modo" id="selector-modo">
+      <legend class="solo-lector">Modo</legend>
+
+      <input type="radio" name="modo" id="modo-trabajo" value="trabajo" checked>
+      <label for="modo-trabajo">Trabajo</label>
+
+      <input type="radio" name="modo" id="modo-descanso" value="descanso">
+      <label for="modo-descanso">Descanso</label>
+    </fieldset>
+
+    <!-- Reloj: <time> con una duración (PT25M = 25 minutos) en formato máquina.
+         role="timer" no se anuncia solo (es aria-live="off"), así que no se lee cada segundo. -->
+    <time class="reloj" id="reloj" role="timer" datetime="PT25M">25:00</time>
+
+    <!-- Controles: botones nativos (foco, Enter y Espacio vienen de serie) -->
+    <div class="controles">
+      <button type="button" class="boton boton--principal" id="boton-principal">Iniciar</button>
+      <button type="button" class="boton boton--secundario" id="boton-reiniciar" disabled>Reiniciar</button>
+    </div>
+
+    <!-- Contador de pomodoros de la sesión -->
+    <p class="contador">Pomodoros completados: <span id="contador">0</span></p>
+
+    <!-- Región viva: está vacía al cargar. app.js escribe aquí solo los avisos importantes
+         (fin de ciclo, cambio de modo) y el lector de pantalla los lee una vez. -->
+    <p class="solo-lector" id="anuncio" role="status"></p>
   </main>
 
   <script src="js/app.js" defer></script>
