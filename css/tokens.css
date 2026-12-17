@@ -1,0 +1,148 @@
+/*
+  tokens.css: el sistema visual del Pomodoro Timer como variables CSS.
+
+  Los "tokens" son las decisiones de diseño (colores, tamaños, espacios...)
+  guardadas con nombre. El CSS de los componentes (styles.css) solo usa estas
+  variables y nunca valores sueltos. Así, para cambiar el diseño basta con tocar este archivo.
+
+  Explicación de cada decisión: docs/04-sistema-visual.md
+  Paleta: "Grafito y pastel" (elegida). Las alternativas descartadas están al final.
+*/
+
+:root {
+  /* Indica al navegador que la página es oscura: así las barras de scroll
+     y los controles nativos también se muestran en oscuro. */
+  color-scheme: dark;
+
+  /* ============================================================
+     1. COLOR
+     Todas las combinaciones de texto y fondo cumplen WCAG AA (4.5:1).
+     Los ratios están anotados al lado de cada color.
+     ============================================================ */
+
+  /* Neutros: grafito cálido, ni negro puro ni gris azulado frío */
+  --color-fondo:            #1E1E1C;
+  --color-superficie:       #292926; /* zonas elevadas: selector de modo, botón secundario */
+  --color-borde:            #6F6E68; /* 3.26:1 sobre fondo (mínimo para bordes: 3:1) */
+  --color-texto:            #F0EEE8; /* 14.39:1 sobre fondo, 12.57:1 sobre superficie */
+  --color-texto-secundario: #AEACA4; /*  7.34:1 sobre fondo,  6.42:1 sobre superficie */
+
+  /* Modo trabajo: rosa pastel */
+  --color-trabajo:          #E9A3C0; /* 8.32:1 sobre fondo */
+  --color-trabajo-hover:    #EDB5CD; /* 9.61:1 con texto oscuro encima */
+  --color-trabajo-pulsado:  #CD8FA9; /* 6.44:1 con texto oscuro encima */
+
+  /* Modo descanso: azul pastel */
+  --color-descanso:         #A9C4EE; /*  9.40:1 sobre fondo */
+  --color-descanso-hover:   #BAD0F1; /* 10.64:1 con texto oscuro encima */
+  --color-descanso-pulsado: #95ACD1; /*  7.24:1 con texto oscuro encima */
+
+  /* Foco de teclado: amarillo crema, distinto de los dos modos para que se vea siempre */
+  --color-foco:             #F5E6A8; /* 13.33:1 sobre fondo */
+
+  /* Deshabilitado */
+  --color-deshabilitado-fondo: var(--color-superficie);
+  --color-deshabilitado-texto: #94928B; /* 4.68:1 sobre superficie */
+
+  /* Acento activo: cambia según el modo (ver [data-modo] más abajo).
+     Los componentes usan siempre --color-acento, nunca trabajo/descanso directamente. */
+  --color-acento:         var(--color-trabajo);
+  --color-acento-hover:   var(--color-trabajo-hover);
+  --color-acento-pulsado: var(--color-trabajo-pulsado);
+  --color-sobre-acento:   var(--color-fondo); /* texto dentro de un botón de acento */
+
+  /* ============================================================
+     2. TIPOGRAFÍA
+     Manrope (Google Fonts), una sola familia. Tiene cifras tabulares (tnum).
+     ============================================================ */
+  --fuente: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Escala de 4 tamaños. El reloj es fluido: crece con el ancho de pantalla
+     entre un mínimo y un máximo (clamp). */
+  --texto-reloj:   clamp(4.5rem, 22vw, 9rem); /* 72px → 144px */
+  --texto-titulo:  1.5rem;   /* 24px */
+  --texto-base:    1rem;     /* 16px */
+  --texto-pequeno: 0.875rem; /* 14px */
+
+  --peso-normal:   400;
+  --peso-medio:    500;
+  --peso-fuerte:   700;
+  --peso-reloj:    300; /* fino: a tamaño gigante, un trazo ligero se ve sereno */
+
+  --interlineado-reloj: 1;
+  --interlineado-texto: 1.5;
+
+  --espaciado-letras-reloj: -0.02em; /* cifras grandes: se juntan un poco */
+
+  /* ============================================================
+     3. ESPACIADO (escala de 8)
+     ============================================================ */
+  --espacio-xs:  0.5rem; /*  8px */
+  --espacio-sm:  1rem;   /* 16px */
+  --espacio-md:  1.5rem; /* 24px */
+  --espacio-lg:  2rem;   /* 32px */
+  --espacio-xl:  3rem;   /* 48px */
+  --espacio-2xl: 4rem;   /* 64px */
+
+  --ancho-maximo: 32rem; /* 512px: el contenido no se estira en escritorio */
+  --tactil-minimo: 2.75rem; /* 44px: área mínima de toque */
+
+  /* ============================================================
+     4. BORDES Y RADIOS (solo 2 radios)
+     ============================================================ */
+  --radio-pequeno:  0.5rem; /* 8px: selector de modo y superficies */
+  --radio-completo: 999px;  /* píldora: botones */
+
+  --borde-grosor:   1px;
+  --foco-grosor:    3px;
+  --foco-separacion: 3px;   /* hueco entre el botón y el anillo de foco */
+
+  /* ============================================================
+     5. MOVIMIENTO
+     ============================================================ */
+  --transicion-rapida: 120ms ease-out; /* hover y pulsado */
+  --transicion-modo:   600ms ease-in-out; /* cambio trabajo → descanso: lento, calmado */
+}
+
+/* Cambio de modo: basta con poner data-modo="descanso" en <body>
+   y todos los componentes que usan --color-acento cambian a azul. */
+[data-modo="descanso"] {
+  --color-acento:         var(--color-descanso);
+  --color-acento-hover:   var(--color-descanso-hover);
+  --color-acento-pulsado: var(--color-descanso-pulsado);
+}
+
+/* Si la persona pidió al sistema reducir el movimiento, se quitan las transiciones. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transicion-rapida: 0ms;
+    --transicion-modo:   0ms;
+  }
+}
+
+/* ============================================================
+   ESTADOS DEL BOTÓN PRINCIPAL: referencia
+   (styles.css los aplicará cuando se escriban los componentes)
+
+   Normal:        fondo --color-acento,         texto --color-sobre-acento
+   Hover:         fondo --color-acento-hover
+   Pulsado:       fondo --color-acento-pulsado  + scale(0.98)
+   Foco:          outline --foco-grosor solid --color-foco,
+                  outline-offset --foco-separacion
+   Deshabilitado: fondo --color-deshabilitado-fondo,
+                  texto --color-deshabilitado-texto, cursor not-allowed
+   ============================================================ */
+
+/* ============================================================
+   PALETAS DESCARTADAS (como referencia; no activas)
+
+   "Tomate de noche": berenjena, trabajo coral, descanso verde hoja
+      --color-fondo: #1C1A24;  --color-superficie: #262331;  --color-borde: #6E6880;
+      --color-texto: #EEEAF2;  --color-texto-secundario: #ABA4B8;
+      --color-trabajo: #FF8F80;  --color-descanso: #8CD3A4;
+
+   "Mar de noche": azul profundo, trabajo ámbar, descanso cian
+      --color-fondo: #12202B;  --color-superficie: #1B2C38;  --color-borde: #5E7484;
+      --color-texto: #E8F0F4;  --color-texto-secundario: #9DB2BF;
+      --color-trabajo: #F4B860;  --color-descanso: #7CCBDD;
+   ============================================================ */
