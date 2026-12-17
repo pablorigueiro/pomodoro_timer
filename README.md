@@ -41,8 +41,8 @@ pomodoro_timer/
 - [ ] Definir el MVP y sus criterios de terminado → [docs/01-mvp.md](docs/01-mvp.md)
 
 ### 2. Investigación UX
-- [ ] Analizar 3–5 referencias → [docs/02-referencias.md](docs/02-referencias.md)
-- [ ] Sacar conclusiones y patrones comunes
+- [x] Analizar 3–5 referencias → [docs/02-referencias.md](docs/02-referencias.md)
+- [x] Sacar conclusiones y patrones comunes
 
 ### 3. Estructura y flujo
 - [ ] Dibujar el flujo de usuario → [docs/03-wireframes.md](docs/03-wireframes.md)
