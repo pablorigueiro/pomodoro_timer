@@ -181,7 +181,7 @@ comunica qué es cada cosa.
 | Pausado | Reloj en `--color-texto-secundario` y el botón dice "Continuar" |
 | Modo trabajo | Acento rosa y la palabra "Trabajo" visible |
 | Modo descanso | Acento azul y la palabra "Descanso" visible |
-| Ciclo terminado | Cambio de acento con transición lenta (`--transicion-modo`, 600 ms) y sonido |
+| Ciclo terminado | Cambio de acento con transición lenta (`--transicion-modo`, 600 ms), el reloj en el color del nuevo modo "late" 4 veces (`--latido-*`), el título de la pestaña empieza por "¡Tiempo!" y suena un aviso. Dura hasta la siguiente acción. |
 
 - *Por qué el modo siempre lleva texto:* el color nunca debe ser la única forma de dar
   información (WCAG). Hay personas que no distinguen bien los colores, y también pantallas

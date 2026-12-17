@@ -102,6 +102,11 @@
      ============================================================ */
   --transicion-rapida: 120ms ease-out; /* hover y pulsado */
   --transicion-modo:   600ms ease-in-out; /* cambio trabajo → descanso: lento, calmado */
+
+  /* Aviso de fin de ciclo: el reloj "late" unas veces, despacio (ver styles.css) */
+  --latido-duracion:     1.6s;
+  --latido-repeticiones: 4;
+  --latido-opacidad:     0.35; /* opacidad en el punto más tenue del latido */
 }
 
 /* Cambio de modo: basta con poner data-modo="descanso" en <body>

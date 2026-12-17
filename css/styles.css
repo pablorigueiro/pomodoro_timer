@@ -185,6 +185,29 @@ input {
   color: var(--color-texto-secundario);
 }
 
+/* Fin de ciclo (aviso visual, por si el sonido está apagado).
+   app.js pone data-aviso en <body> al acabar un ciclo y lo quita con la
+   siguiente acción. El reloj toma el color del nuevo modo y "late" despacio
+   unas veces: se nota de reojo sin parpadear de forma agresiva. */
+[data-aviso="fin"] .reloj {
+  color: var(--color-acento);
+  animation: latido var(--latido-duracion) ease-in-out var(--latido-repeticiones);
+}
+
+@keyframes latido {
+  50% {
+    opacity: var(--latido-opacidad);
+  }
+}
+
+/* Con "reducir movimiento" activado no hay latido: queda el cambio de color
+   (y el título de la pestaña), que también son aviso visual. */
+@media (prefers-reduced-motion: reduce) {
+  [data-aviso="fin"] .reloj {
+    animation: none;
+  }
+}
+
 /* ============================================================
    6. BOTONES
    ============================================================ */

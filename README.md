@@ -56,7 +56,7 @@ pomodoro_timer/
 - [x] Maquetar el HTML semántico
 - [x] Aplicar estilos y diseño responsive
 - [x] Programar el temporizador (iniciar, pausar, reiniciar)
-- [ ] Añadir aviso sonoro y contador de pomodoros
+- [x] Añadir aviso sonoro y contador de pomodoros
 
 ### 6. Pruebas
 - [ ] Revisar todos los criterios de terminado del MVP
