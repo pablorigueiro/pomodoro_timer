@@ -6,7 +6,7 @@ con aviso al terminar cada ciclo y contador de pomodoros de la sesión.
 Hecho con HTML, CSS y JavaScript puro (sin frameworks ni herramientas de build) como
 proyecto de aprendizaje de UI/UX y desarrollo web, desde la investigación hasta la publicación.
 
-🔗 **Demo:** _próximamente en GitHub Pages_ — `https://<tu-usuario>.github.io/pomodoro_timer/`
+🔗 **Demo:** <https://pablorigueiro.github.io/pomodoro_timer/>
 
 ## Cómo verlo en local
 
@@ -64,6 +64,6 @@ pomodoro_timer/
 - [ ] Probar con teclado
 
 ### 7. Publicación
-- [ ] Subir el repositorio a GitHub
-- [ ] Activar GitHub Pages (rama `main`, carpeta raíz)
-- [ ] Actualizar el enlace de la demo en este README
+- [x] Subir el repositorio a GitHub
+- [x] Activar GitHub Pages (rama `main`, carpeta raíz)
+- [x] Actualizar el enlace de la demo en este README
