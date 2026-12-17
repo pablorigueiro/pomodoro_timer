@@ -49,8 +49,8 @@ pomodoro_timer/
 - [x] Hacer wireframes de móvil y escritorio
 
 ### 4. Diseño visual
-- [ ] Definir colores, tipografía, espaciado y estados → [docs/04-sistema-visual.md](docs/04-sistema-visual.md)
-- [ ] Comprobar contraste y accesibilidad
+- [x] Definir colores, tipografía, espaciado y estados → [docs/04-sistema-visual.md](docs/04-sistema-visual.md)
+- [x] Comprobar contraste y accesibilidad
 
 ### 5. Desarrollo
 - [ ] Maquetar el HTML semántico
