@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Pruebas · Pomodoro Timer</title>
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <style>
+    body {
+      margin: 0;
+      padding: var(--espacio-md);
+      background: var(--color-fondo);
+      color: var(--color-texto);
+      font-family: system-ui, sans-serif;
+      line-height: 1.5;
+    }
+    h1 { font-size: var(--texto-titulo); margin-top: 0; }
+    #resumen { font-weight: 700; font-size: 1.125rem; }
+    #resultados { list-style: none; padding: 0; font-family: ui-monospace, monospace; font-size: var(--texto-pequeno); }
+    #resultados li { padding: 2px 0; }
+    .ok::before { content: "✔ "; color: #8fd19e; }
+    .fallo { color: #ffb3b3; }
+    .fallo::before { content: "✘ "; }
+    .grupo { margin-top: var(--espacio-sm); font-weight: 700; font-family: system-ui, sans-serif; }
+    iframe { width: 360px; height: 640px; border: 1px solid var(--color-borde); }
+  </style>
+</head>
+<body>
+  <h1>Pruebas automáticas del Pomodoro Timer</h1>
+  <p>
+    Esta página carga la app real (<code>../index.html</code>) en el marco de abajo, pulsa sus
+    botones y comprueba el resultado. Usa un <strong>reloj falso</strong> que se puede adelantar,
+    así que no hay que esperar 25 minutos: tarda unos 15 segundos.
+    Ábrela en cada navegador (Chrome, Firefox, Safari, móvil) para probar la lógica en todos.
+  </p>
+  <p id="resumen" role="status">Ejecutando…</p>
+  <ul id="resultados"></ul>
+  <iframe id="app" title="App en pruebas"></iframe>
+
+  <script src="pruebas.js"></script>
+</body>
+</html>

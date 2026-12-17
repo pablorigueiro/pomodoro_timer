@@ -29,9 +29,10 @@ pomodoro_timer/
 ├── css/styles.css      # Estilos
 ├── js/app.js           # Lógica del temporizador
 ├── assets/
-│   ├── sounds/         # Sonidos de aviso
+│   ├── sounds/         # Sonidos de aviso (vacía: el aviso se genera con Web Audio)
 │   └── icons/          # Iconos y favicon
-└── docs/               # Documentación del proceso (MVP, referencias, wireframes, sistema visual)
+├── tests/pruebas.html  # Pruebas automáticas: ábrela en cualquier navegador
+└── docs/               # Documentación del proceso (MVP, referencias, wireframes, sistema visual, pruebas)
 ```
 
 ## Pasos del proyecto
@@ -59,7 +60,7 @@ pomodoro_timer/
 - [x] Añadir aviso sonoro y contador de pomodoros
 
 ### 6. Pruebas
-- [ ] Revisar todos los criterios de terminado del MVP
+- [ ] Revisar todos los criterios de terminado del MVP → [docs/05-pruebas.md](docs/05-pruebas.md)
 - [ ] Probar en móvil y en escritorio (Chrome, Firefox, Safari)
 - [ ] Probar con teclado
 
