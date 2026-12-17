@@ -1,0 +1,10 @@
+/*
+  styles.css — Estilos del Pomodoro Timer
+
+  Aquí irá:
+  - Variables CSS (colores, tipografía, espaciado) definidas en docs/04-sistema-visual.md
+  - Estilos base (reset ligero, tipografía general)
+  - Layout del temporizador y los botones
+  - Estados visuales (trabajo / descanso, hover, focus, deshabilitado)
+  - Media queries para que el diseño sea responsive (móvil primero)
+*/

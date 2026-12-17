@@ -1,0 +1,21 @@
+# --- macOS ---
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+
+# --- VS Code ---
+# Se ignora la configuración personal, pero se pueden compartir
+# ajustes y extensiones recomendadas del proyecto si se crean.
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.code-workspace
+.history/
+
+# --- Varios ---
+*.log
+*.tmp
