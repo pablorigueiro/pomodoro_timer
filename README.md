@@ -38,7 +38,7 @@ pomodoro_timer/
 
 ### 1. Definición
 - [x] Preparar estructura del repositorio
-- [ ] Definir el MVP y sus criterios de terminado → [docs/01-mvp.md](docs/01-mvp.md)
+- [x] Definir el MVP y sus criterios de terminado → [docs/01-mvp.md](docs/01-mvp.md)
 
 ### 2. Investigación UX
 - [x] Analizar 3–5 referencias → [docs/02-referencias.md](docs/02-referencias.md)
