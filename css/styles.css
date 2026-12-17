@@ -1,10 +1,301 @@
 /*
-  styles.css — Estilos del Pomodoro Timer
+  styles.css: estilos de los componentes del Pomodoro Timer.
 
-  Aquí irá:
-  - Variables CSS (colores, tipografía, espaciado) definidas en docs/04-sistema-visual.md
-  - Estilos base (reset ligero, tipografía general)
-  - Layout del temporizador y los botones
-  - Estados visuales (trabajo / descanso, hover, focus, deshabilitado)
-  - Media queries para que el diseño sea responsive (móvil primero)
+  Reglas de este archivo:
+  - Solo usa las variables de tokens.css, nunca colores ni medidas sueltos.
+  - Mobile first: los estilos base son para móvil y la media query del final
+    solo amplía para pantallas anchas.
+  - Los estados vienen del HTML: data-modo y data-estado en <body>,
+    :checked y :disabled en los controles. app.js solo cambia esos atributos.
 */
+
+/* ============================================================
+   1. BASE
+   ============================================================ */
+
+/* El ancho de una caja incluye su relleno y su borde: así las medidas son predecibles. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Quitamos los márgenes por defecto; los espacios los ponemos con la escala de tokens. */
+body,
+h1,
+p,
+fieldset {
+  margin: 0;
+}
+
+body {
+  /* Dos filas: la cabecera ocupa lo justo y el temporizador, el resto de la pantalla. */
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;  /* respaldo para navegadores antiguos */
+  min-height: 100dvh; /* "dvh" descuenta las barras del navegador del móvil */
+
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--fuente);
+  font-size: var(--texto-base);
+  font-weight: var(--peso-medio);
+  line-height: var(--interlineado-texto);
+}
+
+/* Los botones y controles no heredan la fuente por defecto: se la damos. */
+button,
+input {
+  font: inherit;
+}
+
+/* Foco de teclado: un único estilo para toda la página.
+   :focus-visible solo lo muestra al navegar con teclado, no al hacer clic con el ratón. */
+:focus-visible {
+  outline: var(--foco-grosor) solid var(--color-foco);
+  outline-offset: var(--foco-separacion);
+}
+
+/* Oculta algo a la vista, pero no a los lectores de pantalla.
+   (display: none o visibility: hidden lo ocultarían también para ellos.)
+   También oculta el círculo de los radios del selector de modo: siguen siendo
+   enfocables y se usan con las flechas, pero lo que se ve es su etiqueta. */
+.solo-lector,
+.selector-modo input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============================================================
+   2. CABECERA
+   ============================================================ */
+
+.cabecera {
+  padding: var(--espacio-sm);
+}
+
+/* Discreta: tamaño de título, pero en gris para no competir con el reloj. */
+.cabecera__titulo {
+  font-size: var(--texto-titulo);
+  font-weight: var(--peso-fuerte);
+  color: var(--color-texto-secundario);
+}
+
+/* ============================================================
+   3. ZONA PRINCIPAL
+   ============================================================ */
+
+/* Columna centrada en vertical y horizontal, con un ancho máximo
+   para que en escritorio no se estire. */
+.temporizador {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-lg);
+
+  width: 100%;
+  max-width: var(--ancho-maximo);
+  margin-inline: auto;
+  padding: var(--espacio-lg) var(--espacio-sm) var(--espacio-xl);
+}
+
+/* ============================================================
+   4. SELECTOR DE MODO (radios con aspecto de selector segmentado)
+   ============================================================ */
+
+.selector-modo {
+  display: flex;
+  gap: calc(var(--espacio-xs) / 2);
+  padding: calc(var(--espacio-xs) / 2);
+  border: var(--borde-grosor) solid var(--color-borde);
+  border-radius: var(--radio-pequeno);
+  background-color: var(--color-superficie);
+}
+
+.selector-modo label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tactil-minimo);
+  padding-inline: var(--espacio-md);
+  border-radius: calc(var(--radio-pequeno) / 2);
+  color: var(--color-texto-secundario);
+  cursor: pointer;
+  /* El fondo cambia despacio al pasar de trabajo a descanso (rosa → azul). */
+  transition:
+    background-color var(--transicion-modo),
+    color var(--transicion-rapida);
+}
+
+/* Opción elegida: se rellena con el acento y el texto pasa a negrita.
+   Así no depende solo del color: también cambian el relleno y el grosor. */
+.selector-modo input:checked + label {
+  background-color: var(--color-acento);
+  color: var(--color-sobre-acento);
+  font-weight: var(--peso-fuerte);
+}
+
+/* El radio está oculto, así que el anillo de foco se dibuja en su etiqueta. */
+.selector-modo input:focus-visible + label {
+  outline: var(--foco-grosor) solid var(--color-foco);
+  outline-offset: var(--foco-separacion);
+}
+
+/* Mientras el reloj corre, app.js desactiva el fieldset.
+   La opción elegida se sigue viendo (el modo debe leerse siempre);
+   la otra se apaga y el cursor indica que no se puede pulsar. */
+.selector-modo:disabled label {
+  cursor: not-allowed;
+}
+
+.selector-modo:disabled input:not(:checked) + label {
+  color: var(--color-deshabilitado-texto);
+}
+
+/* ============================================================
+   5. RELOJ
+   ============================================================ */
+
+.reloj {
+  display: block;
+  font-size: var(--texto-reloj);
+  font-weight: var(--peso-reloj);
+  line-height: var(--interlineado-reloj);
+  letter-spacing: var(--espaciado-letras-reloj);
+  /* Cifras de ancho fijo: el reloj no "baila" al cambiar los números. */
+  font-variant-numeric: tabular-nums;
+  color: var(--color-texto);
+  transition: color var(--transicion-modo);
+}
+
+/* El color del reloj cuenta en qué estado está el temporizador. */
+[data-estado="corriendo"] .reloj {
+  color: var(--color-acento);
+}
+
+[data-estado="pausado"] .reloj {
+  color: var(--color-texto-secundario);
+}
+
+/* ============================================================
+   6. BOTONES
+   ============================================================ */
+
+/* Móvil: botones apilados, el principal a todo el ancho (fácil de tocar con el pulgar). */
+.controles {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--espacio-sm);
+  width: 100%;
+}
+
+/* Base común a los dos botones: forma de píldora y área táctil mínima. */
+.boton {
+  min-height: var(--tactil-minimo);
+  padding: var(--espacio-xs) var(--espacio-lg);
+  border: var(--borde-grosor) solid transparent;
+  border-radius: var(--radio-completo);
+  cursor: pointer;
+  transition:
+    background-color var(--transicion-rapida),
+    color var(--transicion-rapida),
+    transform var(--transicion-rapida);
+}
+
+/* Pulsado: se "hunde" un poco para confirmar el toque. */
+.boton:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.boton:disabled {
+  background-color: var(--color-deshabilitado-fondo);
+  color: var(--color-deshabilitado-texto);
+  border-color: transparent;
+  cursor: not-allowed;
+}
+
+/* Principal: el único botón con color, para que se encuentre sin buscarlo. */
+.boton--principal {
+  background-color: var(--color-acento);
+  color: var(--color-sobre-acento);
+  font-weight: var(--peso-fuerte);
+}
+
+.boton--principal:active:not(:disabled) {
+  background-color: var(--color-acento-pulsado);
+}
+
+/* Secundario: sin relleno, solo borde. Se ve, pero pesa menos que el principal. */
+.boton--secundario {
+  background-color: transparent;
+  border-color: var(--color-borde);
+  color: var(--color-texto);
+}
+
+.boton--secundario:active:not(:disabled) {
+  background-color: var(--color-superficie);
+}
+
+/* Hover solo en dispositivos con ratón: en móvil el hover se "queda pegado"
+   después de tocar, y el botón parecería seguir activo. */
+@media (hover: hover) {
+  .boton--principal:hover:not(:disabled):not(:active) {
+    background-color: var(--color-acento-hover);
+  }
+
+  .boton--secundario:hover:not(:disabled) {
+    background-color: var(--color-superficie);
+  }
+
+  .selector-modo:not(:disabled) input:not(:checked) + label:hover {
+    color: var(--color-texto);
+  }
+}
+
+/* ============================================================
+   7. CONTADOR
+   ============================================================ */
+
+/* Lo menos importante de la pantalla: pequeño y en gris. */
+.contador {
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-normal);
+  color: var(--color-texto-secundario);
+}
+
+/* ============================================================
+   8. PANTALLAS ANCHAS (desde 40rem = 640px)
+   Un solo breakpoint: el reloj ya es fluido gracias a clamp().
+   (Las media queries no admiten variables CSS, por eso 40rem va escrito aquí.)
+   ============================================================ */
+
+@media (min-width: 40rem) {
+  .cabecera {
+    padding: var(--espacio-md) var(--espacio-lg);
+  }
+
+  .temporizador {
+    gap: var(--espacio-xl);
+  }
+
+  /* Hay sitio: los botones van en fila, como en el wireframe de escritorio. */
+  .controles {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* El principal sigue siendo el más grande, aunque ya no ocupe todo el ancho. */
+  .boton--principal {
+    min-width: calc(var(--espacio-2xl) * 3); /* 192px */
+  }
+}

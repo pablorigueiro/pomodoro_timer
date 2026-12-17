@@ -54,7 +54,7 @@ pomodoro_timer/
 
 ### 5. Desarrollo
 - [x] Maquetar el HTML semántico
-- [ ] Aplicar estilos y diseño responsive
+- [x] Aplicar estilos y diseño responsive
 - [ ] Programar el temporizador (iniciar, pausar, reiniciar)
 - [ ] Añadir aviso sonoro y contador de pomodoros
 
