@@ -45,8 +45,8 @@ pomodoro_timer/
 - [x] Sacar conclusiones y patrones comunes
 
 ### 3. Estructura y flujo
-- [ ] Dibujar el flujo de usuario → [docs/03-wireframes.md](docs/03-wireframes.md)
-- [ ] Hacer wireframes de móvil y escritorio
+- [x] Dibujar el flujo de usuario → [docs/03-wireframes.md](docs/03-wireframes.md)
+- [x] Hacer wireframes de móvil y escritorio
 
 ### 4. Diseño visual
 - [ ] Definir colores, tipografía, espaciado y estados → [docs/04-sistema-visual.md](docs/04-sistema-visual.md)
