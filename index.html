@@ -131,18 +131,35 @@
           </div>
         </div>
         <span class="intro__reloj" id="intro-reloj">00:00</span>
+
+        <!-- Lista de ejemplo: enseña cómo se ven las tareas, no son tareas de verdad. -->
+        <div class="intro__ejemplo">
+          <p class="etiqueta intro__ejemplo-titulo">Today's tasks</p>
+          <ul class="intro__ejemplo-lista">
+            <li class="intro__ejemplo-tarea intro__ejemplo-tarea--hecha">
+              <span class="intro__ejemplo-texto">Read chapter 3</span>
+              <span class="grano grano--trabajo"></span>
+            </li>
+            <li class="intro__ejemplo-tarea">
+              <span class="intro__ejemplo-texto">Finish slides</span>
+            </li>
+          </ul>
+        </div>
       </div>
 
       <div class="intro__texto">
-        <h2 class="intro__titulo" id="intro-titulo">A timer to focus without the rush</h2>
+        <p class="etiqueta intro__etiqueta">How it works</p>
+        <h2 class="intro__titulo" id="intro-titulo">A timer to <span class="cursiva">focus</span>, slowly.</h2>
 
         <!-- Es una secuencia (se trabaja, se descansa y se repite), por eso es una lista ordenada.
              role="list": Safari deja de anunciarla como lista si se le quitan las viñetas con CSS.
-             El validador lo ve redundante; la línea siguiente le indica que es a propósito. -->
+             El validador lo ve redundante; la línea siguiente le indica que es a propósito.
+             Los minutos los escribe app.js con las duraciones elegidas (no hay números fijos aquí). -->
         <!-- [html-validate-disable-next no-redundant-role, prefer-native-element] -->
         <ol class="intro__pasos" role="list">
-          <li class="intro__paso intro__paso--trabajo">Focus for 25 minutes on a single task.</li>
-          <li class="intro__paso intro__paso--descanso">Take a 5-minute break: stretch or pour another coffee.</li>
+          <li class="intro__paso intro__paso--trabajo">Focus for <span id="intro-minutos-trabajo"></span> on a single task.</li>
+          <li class="intro__paso intro__paso--descanso">Take a <span id="intro-minutos-descanso"></span> break: stretch or pour another coffee.</li>
+          <li class="intro__paso">Add the tasks you want to finish and track each one.</li>
           <li class="intro__paso">Every focus session you finish brews a pomodoro.</li>
         </ol>
 

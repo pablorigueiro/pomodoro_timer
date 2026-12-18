@@ -59,6 +59,7 @@
   --color-hielo-borde:      rgb(255 255 255 / 0.85);
   --color-leche-canela:     #E6CDAE; /* bebida de Break: más clara */
   --color-canela:           #B9875E; /* pizca de canela en la superficie */
+  --color-grano-surco:      rgb(255 252 247 / 0.75); /* el surco claro del grano de café */
   --color-gota:             rgb(255 255 255 / 0.85);
   --color-sombra-vaso:      rgb(42 30 23 / 0.2);     /* sombra en el suelo, bajo el vaso */
   --sombra-gota:            0 1px 1px rgb(42 30 23 / 0.18); /* da relieve a las gotas sobre lo claro */
@@ -119,7 +120,9 @@
   --ancho-maximo:  72rem; /* 1152px: caben las dos columnas en escritorio */
   --ancho-lectura: 28rem; /* 448px: unas 55 letras por línea */
   --tactil-minimo: 2.75rem; /* 44px: área mínima de toque */
-  --tamano-punto:  0.5rem;  /* 8px: puntos de color (cabecera, lista de la introducción) */
+  --tamano-punto:  0.5rem;  /* 8px: el punto de color de la cabecera */
+  --grano-ancho:   0.5625rem; /* granos de café: marcadores de la intro y pomodoros de las tareas */
+  --grano-alto:    0.75rem;
 
   /* El vaso: alto y visto de frente. Las medidas internas son proporciones de su ancho. */
   --vaso-ancho:             clamp(9.5rem, 40vw, 14rem);

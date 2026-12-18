@@ -321,13 +321,18 @@ function terminarCiclo() {
   estado.aviso = true;
   pintar();
   sonarAviso(modoTerminado);
-  const minutosSiguiente = Math.round(DURACIONES_MS[modoSiguiente] / 60000);
+  const minutosSiguiente = minutosDe(modoSiguiente);
   anunciar(
     modoTerminado === 'trabajo'
       ? `Focus session done. You've brewed ${textoPomodoros(estado.completados)}. ` +
         `Break time, ${textoMinutos(minutosSiguiente)}. Press Start when you're ready.`
       : `Break's over. Focus time, ${textoMinutos(minutosSiguiente)}. Press Start when you're ready.`
   );
+}
+
+// Duración de un modo en minutos enteros.
+function minutosDe(modo) {
+  return Math.round(DURACIONES_MS[modo] / 60000);
 }
 
 // Al terminar un modo siempre viene el otro.
@@ -405,6 +410,8 @@ const intro = {
   botonSaltar: document.getElementById('intro-saltar'),
   botonEmpezar: document.getElementById('intro-empezar'),
   botonAbrir: document.getElementById('boton-intro'),
+  minutosTrabajo: document.getElementById('intro-minutos-trabajo'),
+  minutosDescanso: document.getElementById('intro-minutos-descanso'),
   temporizadores: [],   // ids de setTimeout de la escena, para poder cancelarlos
   idAnimacion: null,    // id de requestAnimationFrame del reloj que cuenta
   primeraVez: false,    // si se abrió sola al cargar (decide adónde va el foco al cerrar)
@@ -412,7 +419,7 @@ const intro = {
 };
 
 const CLAVE_INTRO_VISTA = 'pomodoro:intro-vista';
-const NUMERO_ESCENAS = 5;
+const NUMERO_ESCENAS = 6;
 
 // localStorage guarda datos en el navegador entre visitas. Va dentro de try
 // porque algunos navegadores lo bloquean (p. ej. ciertos modos privados).
@@ -475,11 +482,18 @@ function contarIntro(modo, segundosFinales, duracionMs) {
   intro.idAnimacion = requestAnimationFrame(fotograma);
 }
 
-// Estado final de la escena: lo que se ve al terminar (o de golpe, sin animación).
+// Los pasos dicen las duraciones de verdad: "Focus for 25 minutes", "Take a 5-minute break".
+function escribirMinutosIntro() {
+  intro.minutosTrabajo.textContent = textoMinutos(minutosDe('trabajo'));
+  intro.minutosDescanso.textContent = `${minutosDe('descanso')}-minute`;
+}
+
+// Estado final de la escena: lo que se ve al terminar (o de golpe, sin animación):
+// el vaso lleno con la bebida de Break y su reloj en los minutos del descanso.
 function mostrarFinalIntro() {
   for (let n = 1; n <= NUMERO_ESCENAS; n++) mostrarEscena(n);
   prepararVasoIntro('descanso');
-  intro.reloj.textContent = formatearMMSS(5 * 60);
+  intro.reloj.textContent = formatearMMSS(minutosDe('descanso') * 60);
   pintarVaso(intro.vaso, 'descanso', 1);
   intro.vaso.dataset.aviso = 'fin';
 }
@@ -489,6 +503,7 @@ function abrirIntro({ primeraVez = false } = {}) {
   intro.primeraVez = primeraVez;
   intro.cerrando = false;
   limpiarIntro();
+  escribirMinutosIntro();
   prepararVasoIntro('trabajo');
   intro.dialogo.showModal();
   // El navegador enfocaría "Skip" (el primer botón). Empezamos en el propio dialog.
@@ -500,21 +515,22 @@ function abrirIntro({ primeraVez = false } = {}) {
     return;
   }
 
-  // Guion de la escena, medido en "pasos" del ritmo (r = 0.6 s → unos 6 s en total):
-  programarIntro(() => mostrarEscena(1), 50);                     // aparece el vaso vacío
-  programarIntro(() => {                                          // trabajo: cuenta hasta 25:00
+  // Guion de la escena, medido en "pasos" del ritmo (r = 0.6 s → unos 7 s en total):
+  programarIntro(() => mostrarEscena(1), 50);                     // el fondo se templa y aparece el vaso vacío
+  programarIntro(() => {                                          // paso 1: se sirve el café y cuenta hasta 25:00
     mostrarEscena(2);
-    contarIntro('trabajo', 25 * 60, r * 3);
-  }, r * 1.5);
-  programarIntro(() => {                                          // descanso: cuenta hasta 05:00
+    contarIntro('trabajo', minutosDe('trabajo') * 60, r * 2.5);
+  }, r * 1.2);
+  programarIntro(() => {                                          // paso 2: bebida de Break, cuenta hasta 05:00
     mostrarEscena(3);
-    contarIntro('descanso', 5 * 60, r * 2.5);
-  }, r * 5);
-  programarIntro(() => {                                          // gotas: "tu bebida está lista"
-    mostrarEscena(4);
+    contarIntro('descanso', minutosDe('descanso') * 60, r * 2);
+  }, r * 4.2);
+  programarIntro(() => mostrarEscena(4), r * 6.5);                // paso 3: lista de ejemplo, se tacha una tarea
+  programarIntro(() => {                                          // paso 4: gotas, "tu bebida está lista"
+    mostrarEscena(5);
     intro.vaso.dataset.aviso = 'fin';
-  }, r * 8);
-  programarIntro(() => mostrarEscena(5), r * 9.5);                // aparece "Empezar"
+  }, r * 9);
+  programarIntro(() => mostrarEscena(6), r * 10.5);               // aparece "Let's brew"
 }
 
 // Cancela lo pendiente y deja el dialog como nuevo (sin escenas).
@@ -535,27 +551,28 @@ function cerrarIntro() {
   marcarIntroVista();
 
   const r = ritmoIntroMs();
+  // Fundido cruzado: la escena se desvanece mientras la app se construye debajo.
   intro.dialogo.classList.add('saliendo');
+  construirApp(r);
   setTimeout(() => {
     intro.dialogo.close();
-    construirApp(r);
+    // La primera vez, el foco va directo a Start: se puede empezar pulsando Enter.
+    // Si se abrió con "How it works", el navegador devuelve el foco a ese botón.
+    if (intro.primeraVez) {
+      elementos.botonPrincipal.focus();
+    }
   }, r);
 }
 
 // Entrada en cascada de la app (ver sección 11 de styles.css).
 function construirApp(r) {
-  // La primera vez, el foco va directo a Start: se puede empezar pulsando Enter.
-  // Si se abrió con "How it works", el navegador devuelve el foco a ese botón.
-  if (intro.primeraVez) {
-    elementos.botonPrincipal.focus();
-  }
   if (r === 0) return;
 
   document.body.dataset.entrada = '';
   // Se quita al terminar, para que no se repita al cambiar algo de la página.
   setTimeout(() => {
     delete document.body.dataset.entrada;
-  }, r * 3.5);
+  }, r * 4);
 }
 
 // ============================================================

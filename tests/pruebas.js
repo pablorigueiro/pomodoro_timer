@@ -231,10 +231,18 @@ async function pruebas() {
   comprobar('la primera visita abre la introducción', dialogo().open, true);
   comprobar('el reloj de la app sigue en 25:00 detrás', reloj(), '25:00');
   comprobar('el foco empieza en la propia introducción', d.activeElement.id, 'intro');
-  // La cuenta del trabajo va de 0,9 s a 2,7 s y la del descanso empieza a los 3 s.
-  await esperar(2850);
+  comprobar('la introducción tiene 4 pasos', d.querySelectorAll('.intro__paso').length, 4);
+  comprobar('los pasos dicen las duraciones elegidas', [...d.querySelectorAll('.intro__paso')].slice(0, 2).map((li) => li.textContent), [
+    'Focus for 25 minutes on a single task.',
+    'Take a 5-minute break: stretch or pour another coffee.',
+  ]);
+  comprobar('título de la introducción', $('#intro-titulo').textContent, 'A timer to focus, slowly.');
+  // La cuenta del trabajo va de 0,72 s a 2,22 s y la del descanso empieza a los 2,52 s.
+  await esperar(2400);
   comprobar('a mitad de escena el reloj del vaso ya contó hasta 25:00', $('#intro-reloj').textContent, '25:00');
-  await esperar(3000);
+  comprobar('el vaso de la intro tiene hielo en Focus', $('#intro-vaso').hasAttribute('data-hielo'), true);
+  // "Let's brew" aparece a los 6,3 s.
+  await esperar(4500);
   comprobar('al final el vaso está en descanso, 05:00', [$('#intro-vaso').dataset.modo, $('#intro-reloj').textContent], ['descanso', '05:00']);
   comprobar("al final se ve el botón Let's brew", w.getComputedStyle($('#intro-empezar')).visibility, 'visible');
   $('#intro-empezar').click();

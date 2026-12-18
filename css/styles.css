@@ -128,6 +128,40 @@ input {
   transition: color var(--transicion-modo);
 }
 
+/* Grano de café: el marcador de la casa (pasos de la intro, pomodoros de cada tarea).
+   Una elipse inclinada con el surco en el centro. Solo decora: lo que cuenta va en texto. */
+.grano,
+.intro__paso::before {
+  content: "";
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--grano-ancho);
+  height: var(--grano-alto);
+  border-radius: 50%;
+  rotate: 25deg;
+  background: linear-gradient(
+    90deg,
+    var(--color-grano) 44%,
+    var(--color-grano-surco) 44% 56%,
+    var(--color-grano) 56%
+  );
+}
+
+.grano,
+.intro__paso::before {
+  --color-grano: var(--color-texto-secundario);
+}
+
+.grano--trabajo,
+.intro__paso--trabajo::before {
+  --color-grano: var(--color-trabajo);
+}
+
+.grano--descanso,
+.intro__paso--descanso::before {
+  --color-grano: var(--color-descanso);
+}
+
 /* ============================================================
    3. CABECERA
    ============================================================ */
@@ -633,12 +667,15 @@ input {
 
 /* ============================================================
    10. INTRODUCCIÓN (onboarding)
-   app.js añade las clases .escena-1 … .escena-5 al <dialog> en orden; cada clase
+   app.js añade las clases .escena-1 … .escena-6 al <dialog> en orden; cada clase
    hace aparecer su parte y las anteriores se quedan (nada desaparece antes de
    poder leerse).
+   1 fondo y vaso vacío · 2 título y paso 1 (se llena el café) · 3 paso 2 (bebida
+   de Break) · 4 paso 3 y lista de ejemplo · 5 paso 4 y gotas · 6 "Let's brew".
    ============================================================ */
 
-/* El <dialog> ocupa toda la pantalla y es la propia escena: crema claro y liso. */
+/* El <dialog> ocupa toda la pantalla. Es transparente: el color lo pone el fondo
+   de detrás (::backdrop), que así puede fundirse al entrar y al salir. */
 .intro {
   width: 100%;
   height: 100%;
@@ -654,7 +691,7 @@ input {
   align-content: center;
   gap: var(--espacio-xl);
 
-  background-color: var(--color-fondo);
+  background-color: transparent;
   color: var(--color-texto);
   transition: opacity var(--intro-ritmo) ease-in;
 }
@@ -670,12 +707,22 @@ input {
   display: none;
 }
 
+/* Escena 1: el fondo se templa, de blanco cálido a crema. */
 .intro::backdrop {
+  background-color: var(--color-superficie);
+  transition:
+    background-color calc(var(--intro-ritmo) * 1.5) ease-out,
+    opacity var(--intro-ritmo) ease-in;
+}
+
+.intro.escena-1::backdrop {
   background-color: var(--color-fondo);
 }
 
-/* Al cerrar: la escena se desvanece y la app se construye después. */
-.intro.saliendo {
+/* Al cerrar: la escena y su fondo se desvanecen mientras la app aparece debajo
+   (un fundido cruzado: el vaso de la intro se va y llega el de la app). */
+.intro.saliendo,
+.intro.saliendo::backdrop {
   opacity: 0;
 }
 
@@ -685,11 +732,15 @@ input {
   right: var(--espacio-md);
 }
 
-/* El vaso de la introducción, con un pequeño reloj que cuenta debajo. */
+/* ---------- Columna de la ilustración: vaso, reloj y lista de ejemplo ---------- */
+
 .intro__ilustracion {
+  --vaso-ancho: var(--vaso-ancho-intro);
+
+  position: relative;
   display: grid;
   justify-items: center;
-  gap: var(--espacio-md);
+  gap: var(--espacio-sm);
 
   /* Aparece vacío y subiendo un poco. */
   opacity: 0;
@@ -699,10 +750,12 @@ input {
     translate calc(var(--intro-ritmo) * 1.5) ease-out;
 }
 
-.vaso--intro {
-  --vaso-ancho: var(--vaso-ancho-intro);
+.escena-1 .intro__ilustracion {
+  opacity: 1;
+  translate: 0 0;
 }
 
+/* El pequeño número de debajo del vaso que cuenta los minutos. */
 .intro__reloj {
   font-family: var(--fuente-titulos);
   font-size: var(--texto-titulo);
@@ -710,12 +763,92 @@ input {
   color: var(--color-texto-secundario);
 }
 
-.escena-1 .intro__ilustracion {
+/* Tarjeta con dos tareas de ejemplo, apoyada junto al vaso. */
+.intro__ejemplo {
+  position: absolute;
+  left: calc(50% + var(--vaso-ancho) * 0.02);
+  bottom: calc(var(--vaso-ancho) * 0.5);
+  display: grid;
+  gap: var(--espacio-xs);
+  width: max-content;
+  padding: var(--espacio-sm) var(--espacio-md);
+  border-radius: var(--radio-pequeno);
+  background-color: var(--color-superficie);
+  box-shadow: var(--sombra-suave);
+  font-size: var(--texto-pequeno);
+
+  opacity: 0;
+  translate: 0 var(--intro-subida);
+  transition:
+    opacity calc(var(--intro-ritmo) * 1.5) ease-out,
+    translate calc(var(--intro-ritmo) * 1.5) ease-out;
+}
+
+.intro__ejemplo-titulo {
+  color: var(--color-texto-secundario);
+}
+
+.intro__ejemplo-lista {
+  display: grid;
+  gap: var(--espacio-xs);
+  padding: 0;
+  list-style: none;
+}
+
+.intro__ejemplo-tarea {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-xs);
+  transition: color calc(var(--intro-ritmo) * 1.5) ease-out;
+}
+
+/* El tachado es una línea que se dibuja de izquierda a derecha. */
+.intro__ejemplo-texto {
+  position: relative;
+}
+
+.intro__ejemplo-texto::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 55%;
+  height: var(--borde-grosor);
+  background-color: currentColor;
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale calc(var(--intro-ritmo) * 1.5) ease-out;
+}
+
+/* El grano que gana la tarea terminada: aparece con un pequeño rebote. */
+.intro__ejemplo .grano {
+  scale: 0;
+  transition: scale var(--transicion-hielo);
+}
+
+.escena-4 .intro__ejemplo {
   opacity: 1;
   translate: 0 0;
 }
 
-/* Bloque de texto: alineado a la izquierda, con un ancho de lectura cómodo. */
+.escena-4 .intro__ejemplo-tarea--hecha {
+  color: var(--color-texto-secundario);
+  transition-delay: calc(var(--intro-ritmo) * 1.5);
+}
+
+.escena-4 .intro__ejemplo-tarea--hecha .intro__ejemplo-texto::after {
+  scale: 1 1;
+  transition-delay: calc(var(--intro-ritmo) * 1.5);
+}
+
+.escena-4 .intro__ejemplo .grano {
+  scale: 1;
+  transition-delay: calc(var(--intro-ritmo) * 2.5);
+}
+
+/* ---------- Columna del texto ---------- */
+
+/* Alineado a la izquierda, con un ancho de lectura cómodo y mucho aire. */
 .intro__texto {
   display: grid;
   gap: var(--espacio-md);
@@ -736,7 +869,7 @@ input {
   list-style: none;
 }
 
-/* Cada paso lleva un punto del color de su modo: caramelo para Focus,
+/* Cada paso lleva un grano de café del color de su modo: caramelo para Focus,
    salvia para Break y neutro para el resto. El color refuerza el texto. */
 .intro__paso {
   position: relative;
@@ -744,25 +877,13 @@ input {
 }
 
 .intro__paso::before {
-  content: "";
   position: absolute;
   left: 0;
-  top: calc((1lh - var(--tamano-punto)) / 2); /* centrado en la primera línea */
-  width: var(--tamano-punto);
-  height: var(--tamano-punto);
-  border-radius: 50%;
-  background-color: var(--color-texto-secundario);
-}
-
-.intro__paso--trabajo::before {
-  background-color: var(--color-trabajo);
-}
-
-.intro__paso--descanso::before {
-  background-color: var(--color-descanso);
+  top: calc((1lh - var(--grano-alto)) / 2); /* centrado en la primera línea */
 }
 
 /* Todo lo que aparece por pasos empieza invisible y un poco más abajo. */
+.intro__etiqueta,
 .intro__titulo,
 .intro__paso,
 .intro__empezar {
@@ -774,27 +895,34 @@ input {
     visibility 0s;
 }
 
+.escena-2 .intro__etiqueta,
 .escena-2 .intro__titulo,
 .escena-2 .intro__paso:nth-child(1),
 .escena-3 .intro__paso:nth-child(2),
 .escena-4 .intro__paso:nth-child(3),
-.escena-5 .intro__empezar {
+.escena-5 .intro__paso:nth-child(4),
+.escena-6 .intro__empezar {
   opacity: 1;
   translate: 0 0;
 }
 
+.escena-2 .intro__titulo {
+  transition-delay: calc(var(--intro-ritmo) * 0.25);
+}
+
 .escena-2 .intro__paso:nth-child(1) {
-  transition-delay: calc(var(--intro-ritmo) * 0.5);
+  transition-delay: calc(var(--intro-ritmo) * 0.75);
 }
 
 /* "Let's brew" no se puede enfocar hasta que se ve (visibility), para que el foco
    del teclado nunca esté en algo invisible. */
 .intro__empezar {
   justify-self: start;
+  margin-top: var(--espacio-xs);
   visibility: hidden;
 }
 
-.escena-5 .intro__empezar {
+.escena-6 .intro__empezar {
   visibility: visible;
 }
 
@@ -857,7 +985,7 @@ input {
     gap: var(--espacio-3xl);
   }
 
-  .vaso--intro {
+  .intro__ilustracion {
     --vaso-ancho: var(--vaso-ancho-intro-ancha);
   }
 
