@@ -44,13 +44,24 @@
   --color-deshabilitado-fondo: #ECE4D9;
   --color-deshabilitado-texto: #6E6259; /* 4.69:1 sobre su fondo, 5.17:1 sobre el fondo de la página */
 
-  /* La taza (el vaso la sustituirá) */
-  --color-porcelana:        #FFFCF7;
-  --color-platillo:         #EAE0D3;
-  --color-cafe:             #4A2E20;
-  --color-cafe-claro:       #5C3A28;
-  --color-aro-vacio:        rgb(255 252 247 / 0.18);
-  --sombra-taza:            0 1.5rem 2.5rem -1rem rgb(42 30 23 / 0.28);
+  /* El vaso: cristal y bebidas. Es una ilustración decorativa (aria-hidden): el
+     tiempo lo dice el reloj, así que estos colores no necesitan contraste mínimo.
+     Aun así, Focus y Break se distinguen por la CLARIDAD de la bebida (café oscuro
+     frente a leche clara), no solo por el tono: sirve también con daltonismo. */
+  --color-cristal:          rgb(255 255 255 / 0.55); /* vidrio: deja ver el crema de detrás */
+  --color-cristal-borde:    #D8CBBB;                 /* canto del vidrio */
+  --color-cristal-base:     #E7DED2;                 /* el culo grueso, algo más claro */
+  --color-cristal-reflejo:  rgb(255 255 255 / 0.7);
+  --color-sirope:           #4A2A17; /* sirope oscuro, en el fondo */
+  --color-leche:            #EBD8BC;
+  --color-cafe:             #7A4B2C; /* café que se sirve encima */
+  --color-hielo:            rgb(255 255 255 / 0.5);
+  --color-hielo-borde:      rgb(255 255 255 / 0.85);
+  --color-leche-canela:     #E6CDAE; /* bebida de Break: más clara */
+  --color-canela:           #B9875E; /* pizca de canela en la superficie */
+  --color-gota:             rgb(255 255 255 / 0.85);
+  --color-sombra-vaso:      rgb(42 30 23 / 0.2);     /* sombra en el suelo, bajo el vaso */
+  --sombra-gota:            0 1px 1px rgb(42 30 23 / 0.18); /* da relieve a las gotas sobre lo claro */
 
   /* Sombra muy sutil y difusa de las tarjetas: separa sin "flotar" */
   --sombra-suave:
@@ -110,13 +121,25 @@
   --tactil-minimo: 2.75rem; /* 44px: área mínima de toque */
   --tamano-punto:  0.5rem;  /* 8px: puntos de color (cabecera, lista de la introducción) */
 
-  /* La taza: tamaño fluido */
-  --taza-tamano:    clamp(14.5rem, 60vw, 22rem);
-  --taza-borde:     0.625rem;
-  --platillo-ancho: 0.875rem;
-  --aro-grosor:     0.5rem;
-  --taza-tamano-intro: clamp(10.5rem, 48vw, 15rem);
-  --taza-tamano-intro-ancha: 20rem;
+  /* El vaso: alto y visto de frente. Las medidas internas son proporciones de su ancho. */
+  --vaso-ancho:             clamp(9.5rem, 40vw, 14rem);
+  --vaso-ancho-intro:       clamp(8rem, 34vw, 11rem);
+  --vaso-ancho-intro-ancha: 15rem;
+  --vaso-proporcion:        0.6;   /* ancho / alto */
+  --vaso-pared:             0.3rem;
+  --vaso-base:              0.9rem; /* el culo grueso del vaso */
+  --vaso-difuminado:        0.35rem; /* bordes suaves entre capas */
+  --vaso-hielo:             26%;    /* lado de cada cubito, respecto al ancho */
+
+  /* Cómo se llena con --progreso (de 0 a 1). "tramo" = hasta qué progreso se sirve
+     cada capa; "alto" = cuánto del vaso ocupa al terminar. Sirope → leche → café.
+     El hielo cae al acabar el sirope (app.js lee --vaso-tramo-sirope). */
+  --vaso-tramo-sirope: 0.12;
+  --vaso-tramo-leche:  0.55;
+  --vaso-alto-sirope:  14%;
+  --vaso-alto-leche:   42%;
+  --vaso-alto-cafe:    28%;
+  --vaso-alto-total:   84%; /* la suma: lo que ocupa la bebida de Break al empezar */
 
   /* ============================================================
      4. BORDES Y RADIOS
@@ -135,11 +158,15 @@
   --transicion-rapida: 200ms ease-out; /* hover y pulsado */
   --transicion-modo:   600ms ease-out; /* cambio Focus → Break */
 
-  /* Aviso de fin de ciclo (vapor de la taza; el vaso lo cambiará) */
-  --vapor-duracion:     2.4s;
-  --vapor-repeticiones: 4;
-  --vapor-altura:       6rem;
-  --vapor-vaiven:       0.375rem;
+  --transicion-capa:   600ms ease-out; /* las capas del vaso suben con suavidad */
+  /* Caída del hielo: frena con un pequeño rebote (la curva pasa un poco de 1 y vuelve). */
+  --transicion-hielo:  700ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  --hielo-vaiven:      4deg;  /* balanceo de los cubitos mientras corre el reloj */
+  --hielo-duracion:    3.2s;
+
+  /* Aviso de fin de ciclo: gotas de condensación y un brillo que cruza el vaso */
+  --aviso-duracion:     2.4s;
+  --aviso-repeticiones: 4;
 
   /* Introducción (onboarding). Todo se mide en "pasos" de este ritmo:
      cambiar este único valor acelera o frena la escena entera.
@@ -167,6 +194,8 @@
   :root {
     --transicion-rapida: 0ms;
     --transicion-modo:   0ms;
+    --transicion-capa:   0ms;
+    --transicion-hielo:  0ms;
     --intro-ritmo:       0s; /* la introducción aparece ya terminada */
   }
 }

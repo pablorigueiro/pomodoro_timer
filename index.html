@@ -79,11 +79,21 @@
       </div>
 
       <!-- Ilustración: solo decora (aria-hidden). Lo que importa, el tiempo, está en <time>.
-           app.js le pasa --progreso (de 0 a 1) con el tiempo transcurrido. -->
+           El vaso es un componente: la misma estructura y clases que el de la introducción.
+           app.js le pasa --progreso (de 0 a 1) y el CSS sirve las capas de abajo arriba:
+           sirope, hielo, leche y café (en Break, leche con canela que se va bebiendo). -->
       <div class="temporizador__ilustracion" aria-hidden="true">
-        <div class="taza" id="taza">
-          <div class="taza__vapor">
-            <span></span><span></span><span></span>
+        <div class="vaso" id="vaso">
+          <div class="vaso__cristal">
+            <div class="vaso__bebida">
+              <span class="vaso__capa vaso__capa--cafe"></span>
+              <span class="vaso__capa vaso__capa--leche"></span>
+              <span class="vaso__capa vaso__capa--sirope"></span>
+              <span class="vaso__capa vaso__capa--descanso"></span>
+              <span class="vaso__hielo"><span></span><span></span><span></span></span>
+            </div>
+            <span class="vaso__brillo"></span>
+            <span class="vaso__gotas"><span></span><span></span><span></span><span></span><span></span></span>
           </div>
         </div>
       </div>
@@ -104,13 +114,23 @@
     <dialog class="intro" id="intro" aria-labelledby="intro-titulo" tabindex="-1">
       <button type="button" class="enlace-etiqueta intro__saltar" id="intro-saltar">Skip</button>
 
-      <!-- La taza de la introducción: solo ilustra (aria-hidden), no es el temporizador.
-           Los números cuentan solos; un lector de pantalla no debe leerlos. -->
-      <div class="taza taza--intro" id="intro-taza" data-modo="trabajo" aria-hidden="true">
-        <div class="taza__vapor">
-          <span></span><span></span><span></span>
+      <!-- El vaso de la introducción: solo ilustra (aria-hidden), no es el temporizador.
+           Los números de debajo cuentan solos; un lector de pantalla no debe leerlos. -->
+      <div class="intro__ilustracion" aria-hidden="true">
+        <div class="vaso vaso--intro" id="intro-vaso" data-modo="trabajo">
+          <div class="vaso__cristal">
+            <div class="vaso__bebida">
+              <span class="vaso__capa vaso__capa--cafe"></span>
+              <span class="vaso__capa vaso__capa--leche"></span>
+              <span class="vaso__capa vaso__capa--sirope"></span>
+              <span class="vaso__capa vaso__capa--descanso"></span>
+              <span class="vaso__hielo"><span></span><span></span><span></span></span>
+            </div>
+            <span class="vaso__brillo"></span>
+            <span class="vaso__gotas"><span></span><span></span><span></span><span></span><span></span></span>
+          </div>
         </div>
-        <span class="reloj" id="intro-reloj">00:00</span>
+        <span class="intro__reloj" id="intro-reloj">00:00</span>
       </div>
 
       <div class="intro__texto">

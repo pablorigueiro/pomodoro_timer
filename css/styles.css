@@ -369,110 +369,265 @@ input {
 }
 
 /* ============================================================
-   9. LA TAZA (ilustración)
-   Una taza vista desde arriba: platillo, borde de porcelana, asa y el café dentro.
-   Su aro se llena con --progreso.
+   9. EL VASO (ilustración)
+   Un vaso alto visto de frente que se va llenando con --progreso (de 0 a 1).
+   Focus: de abajo arriba, sirope oscuro → caen los hielos → leche → café.
+   Break: leche con canela, más clara.
+   El mismo componente sirve en la app y en la introducción; su modo lo marca
+   data-modo en el propio vaso (app.js lo pone), para que no dependa de la página.
    ============================================================ */
 
-.taza {
+.vaso {
   --progreso: 0; /* app.js lo actualiza: 0 = recién empezado, 1 = terminado */
 
   position: relative;
-  width: var(--taza-tamano);
-  aspect-ratio: 1;
-  margin: var(--platillo-ancho);
-
-  border: var(--taza-borde) solid var(--color-porcelana);
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 40%, var(--color-cafe-claro), var(--color-cafe) 70%);
-  box-shadow:
-    0 0 0 var(--platillo-ancho) var(--color-platillo),
-    var(--sombra-taza);
+  width: var(--vaso-ancho);
+  aspect-ratio: var(--vaso-proporcion);
+  margin-top: calc(var(--vaso-ancho) * 0.06); /* hueco para el borde de arriba */
+  isolation: isolate; /* la sombra del suelo (z-index: -1) se queda detrás del vaso, no de la página */
 }
 
-/* Aro de crema: se llena en el sentido de las agujas del reloj. */
-.taza::before {
+/* Sombra blanda en el suelo, como la de un vaso sobre una mesa. */
+.vaso::after {
   content: "";
   position: absolute;
-  inset: calc(var(--aro-grosor) / 2);
+  z-index: -1;
+  left: 6%;
+  right: 6%;
+  bottom: calc(var(--vaso-ancho) * -0.05);
+  height: calc(var(--vaso-ancho) * 0.1);
   border-radius: 50%;
-  background: conic-gradient(
-    var(--color-acento) calc(var(--progreso) * 1turn),
-    var(--color-aro-vacio) 0
-  );
-  /* En una máscara, lo opaco se ve y lo transparente se oculta (el color da igual) */
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--aro-grosor)), black calc(100% - var(--aro-grosor) + 1px));
-          mask: radial-gradient(farthest-side, transparent calc(100% - var(--aro-grosor)), black calc(100% - var(--aro-grosor) + 1px));
+  background-color: var(--color-sombra-vaso);
+  filter: blur(calc(var(--vaso-difuminado) * 2));
 }
 
-/* El asa, a la derecha. */
-.taza::after {
+/* El borde de arriba del vaso: una elipse fina, como se ve el canto desde delante. */
+.vaso::before {
   content: "";
   position: absolute;
-  top: 50%;
-  left: 100%;
-  width: calc(var(--taza-tamano) * 0.16);
-  height: calc(var(--taza-tamano) * 0.13);
-  translate: 0 -50%;
-  border-radius: 0 var(--radio-completo) var(--radio-completo) 0;
-  background-color: var(--color-porcelana);
+  z-index: 4;
+  left: 0;
+  right: 0;
+  top: calc(var(--vaso-ancho) * -0.06);
+  height: calc(var(--vaso-ancho) * 0.12);
+  border: var(--borde-grosor) solid var(--color-cristal-borde);
+  border-radius: 50%;
 }
 
-/* ---------- Aviso de fin de ciclo: sale vapor de la taza ---------- */
-
-.taza__vapor {
+/* El vidrio: paredes finas, culo grueso y una sombra blanda debajo. */
+.vaso__cristal {
   position: absolute;
-  bottom: 80%;
-  left: 50%;
-  translate: -50% 0;
-  display: flex;
-  gap: var(--espacio-sm);
-  pointer-events: none;
+  inset: 0;
+  overflow: hidden; /* la bebida y los hielos no se salen del vaso */
+  border: var(--vaso-pared) solid var(--color-cristal-borde);
+  border-top: 0;
+  border-bottom-width: var(--vaso-base);
+  border-bottom-color: var(--color-cristal-base);
+  border-radius: 0 0 12% 12% / 0 0 4% 4%;
+  background-color: var(--color-cristal);
 }
 
-.taza__vapor span {
-  width: calc(var(--espacio-xs) * 1.5);
-  height: var(--espacio-2xl);
+/* Reflejo vertical del vidrio: es lo que hace que se lea como cristal. */
+.vaso__cristal::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 6%;
+  bottom: 8%;
+  left: 10%;
+  width: 7%;
   border-radius: var(--radio-completo);
-  background: linear-gradient(to top, transparent, color-mix(in srgb, var(--color-texto-secundario) 45%, transparent), transparent);
-  filter: blur(4px);
+  background: linear-gradient(to bottom, var(--color-cristal-reflejo), transparent);
+}
+
+/* ---------- La bebida: capas con bordes difuminados ---------- */
+
+.vaso__bebida {
+  position: absolute;
+  inset: 0;
+
+  /* Cuánto se ha servido de cada capa (de 0 a 1), según el progreso. */
+  --avance-sirope: clamp(0, var(--progreso) / var(--vaso-tramo-sirope), 1);
+  --avance-leche:  clamp(0, (var(--progreso) - var(--vaso-tramo-sirope)) / (var(--vaso-tramo-leche) - var(--vaso-tramo-sirope)), 1);
+  --avance-cafe:   clamp(0, (var(--progreso) - var(--vaso-tramo-leche)) / (1 - var(--vaso-tramo-leche)), 1);
+
+  /* Cada capa empieza en el fondo y llega hasta su nivel; las de arriba quedan
+     detrás. Así no hay huecos entre capas y el desenfoque las funde. */
+  --nivel-sirope: calc(var(--avance-sirope) * var(--vaso-alto-sirope));
+  --nivel-leche:  calc(var(--nivel-sirope) + var(--avance-leche) * var(--vaso-alto-leche));
+  --nivel-cafe:   calc(var(--nivel-leche) + var(--avance-cafe) * var(--vaso-alto-cafe));
+
+  /* Lo que la capa se sale por los lados y por abajo: el borde difuminado queda
+     fuera del vaso y solo se ve suave el de arriba. */
+  --sobrante: calc(var(--vaso-difuminado) * 3);
+}
+
+.vaso__capa {
+  position: absolute;
+  left: calc(var(--sobrante) * -1);
+  right: calc(var(--sobrante) * -1);
+  bottom: calc(var(--sobrante) * -1);
+  filter: blur(var(--vaso-difuminado));
+  transition:
+    height var(--transicion-capa),
+    opacity var(--transicion-modo);
+}
+
+.vaso__capa--sirope {
+  height: calc(var(--nivel-sirope) + var(--sobrante));
+  background-color: var(--color-sirope);
+  opacity: min(1, var(--avance-sirope) * 10);
+}
+
+/* La opacidad sube deprisa al empezar cada capa: sin esto, su borde difuminado
+   asomaría antes de que empiece a servirse. */
+.vaso__capa--leche {
+  height: calc(var(--nivel-leche) + var(--sobrante));
+  background-color: var(--color-leche);
+  opacity: min(1, var(--avance-leche) * 10);
+}
+
+.vaso__capa--cafe {
+  height: calc(var(--nivel-cafe) + var(--sobrante));
+  background-color: var(--color-cafe);
+  opacity: min(1, var(--avance-cafe) * 10);
+}
+
+/* Break: leche con canela, con la canela arriba. Se sirve igual, con el progreso. */
+.vaso__capa--descanso {
+  height: calc(var(--progreso) * var(--vaso-alto-total) + var(--sobrante));
+  background: linear-gradient(to bottom, var(--color-canela), var(--color-leche-canela) 1.5rem);
   opacity: 0;
 }
 
-[data-aviso="fin"] .taza__vapor span {
-  animation: vapor var(--vapor-duracion) ease-out var(--vapor-repeticiones);
+/* En Break se cambia de bebida: las capas de Focus se desvanecen y aparece la otra. */
+.vaso[data-modo="descanso"] .vaso__capa:not(.vaso__capa--descanso) {
+  opacity: 0;
 }
 
-[data-aviso="fin"] .taza__vapor span:nth-child(2) {
-  animation-delay: calc(var(--vapor-duracion) / 3);
+.vaso[data-modo="descanso"] .vaso__capa--descanso {
+  opacity: min(1, var(--progreso) * 10);
 }
 
-[data-aviso="fin"] .taza__vapor span:nth-child(3) {
-  animation-delay: calc(var(--vapor-duracion) / 3 * 2);
+/* ---------- Los hielos ---------- */
+
+.vaso__hielo span {
+  position: absolute;
+  width: var(--vaso-hielo);
+  aspect-ratio: 1;
+  border: var(--borde-grosor) solid var(--color-hielo-borde);
+  border-radius: 18%;
+  background-color: var(--color-hielo);
+  rotate: var(--giro);
+
+  /* Esperan fuera del vaso, por encima del borde. */
+  opacity: 0;
+  translate: 0 -600%;
+
+  /* Mientras corre el reloj se balancean un poco; en pausa se quedan quietos. */
+  animation: hielo-vaiven var(--hielo-duracion) ease-in-out infinite alternate paused;
 }
 
-@keyframes vapor {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0) scaleX(1);
-  }
-  30% {
-    opacity: 1;
-    transform: translate(var(--vapor-vaiven), calc(var(--vapor-altura) * -0.3)) scaleX(1.2);
-  }
-  65% {
-    transform: translate(calc(var(--vapor-vaiven) * -1), calc(var(--vapor-altura) * -0.65)) scaleX(1.5);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(0, calc(var(--vapor-altura) * -1)) scaleX(1.8);
-  }
+/* Caen al fondo, uno encima de otro; la bebida va subiendo a su alrededor. */
+.vaso__hielo span:nth-child(1) { --giro: -8deg; left: 12%; bottom: 2%; }
+.vaso__hielo span:nth-child(2) { --giro: 12deg; left: 50%; bottom: 3%; }
+.vaso__hielo span:nth-child(3) { --giro: 4deg;  left: 30%; bottom: 15%; }
+
+/* app.js pone data-hielo al acabar de servirse el sirope: caen con un pequeño rebote,
+   uno detrás de otro. (La transición solo está aquí: al reiniciar, desaparecen sin más.) */
+.vaso[data-hielo] .vaso__hielo span {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    translate var(--transicion-hielo),
+    opacity var(--transicion-rapida);
 }
 
+.vaso[data-hielo] .vaso__hielo span:nth-child(2) { transition-delay: 150ms; }
+.vaso[data-hielo] .vaso__hielo span:nth-child(3) { transition-delay: 300ms; }
+
+[data-estado="corriendo"] .vaso__hielo span {
+  animation-play-state: running;
+}
+
+@keyframes hielo-vaiven {
+  from { rotate: calc(var(--giro) - var(--hielo-vaiven)); }
+  to   { rotate: calc(var(--giro) + var(--hielo-vaiven)); }
+}
+
+/* ---------- Aviso de fin de ciclo: gotas de condensación y un brillo ---------- */
+
+.vaso__brillo,
+.vaso__gotas {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Una banda de luz en diagonal que cruza el vaso de izquierda a derecha. */
+.vaso__brillo {
+  background: linear-gradient(105deg, transparent 40%, var(--color-cristal-reflejo) 50%, transparent 60%);
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  opacity: 0;
+}
+
+.vaso__gotas span {
+  position: absolute;
+  width: calc(var(--vaso-ancho) * 0.04);
+  aspect-ratio: 0.7;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background-color: var(--color-gota);
+  box-shadow: var(--sombra-gota);
+  opacity: 0;
+}
+
+.vaso__gotas span:nth-child(1) { left: 20%; top: 14%; }
+.vaso__gotas span:nth-child(2) { left: 38%; top: 30%; }
+.vaso__gotas span:nth-child(3) { left: 58%; top: 18%; }
+.vaso__gotas span:nth-child(4) { left: 74%; top: 36%; }
+.vaso__gotas span:nth-child(5) { left: 46%; top: 8%; }
+
+[data-aviso="fin"] .vaso__brillo {
+  animation: brillo var(--aviso-duracion) ease-in-out var(--aviso-repeticiones);
+}
+
+[data-aviso="fin"] .vaso__gotas span {
+  animation: gota var(--aviso-duracion) ease-in var(--aviso-repeticiones);
+}
+
+[data-aviso="fin"] .vaso__gotas span:nth-child(2) { animation-delay: calc(var(--aviso-duracion) / 5); }
+[data-aviso="fin"] .vaso__gotas span:nth-child(3) { animation-delay: calc(var(--aviso-duracion) / 5 * 2); }
+[data-aviso="fin"] .vaso__gotas span:nth-child(4) { animation-delay: calc(var(--aviso-duracion) / 5 * 3); }
+[data-aviso="fin"] .vaso__gotas span:nth-child(5) { animation-delay: calc(var(--aviso-duracion) / 5 * 4); }
+
+@keyframes brillo {
+  0%   { opacity: 1; background-position: 100% 0; }
+  60%  { opacity: 1; background-position: 0 0; }
+  100% { opacity: 0; background-position: 0 0; }
+}
+
+/* Cada gota aparece, resbala hacia abajo y se desvanece. */
+@keyframes gota {
+  0%   { opacity: 0; translate: 0 0; }
+  15%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { opacity: 0; translate: 0 calc(var(--vaso-ancho) * 0.9); }
+}
+
+/* Con "reducir movimiento": sin gotas, sin caídas ni balanceos. El aviso se ve
+   igual, como un brillo quieto en el centro del vaso (y en el título de la pestaña). */
 @media (prefers-reduced-motion: reduce) {
-  [data-aviso="fin"] .taza__vapor span {
+  .vaso__hielo span,
+  [data-aviso="fin"] .vaso__gotas span {
+    animation: none;
+  }
+
+  [data-aviso="fin"] .vaso__brillo {
     animation: none;
     opacity: 1;
+    background-position: 50% 0;
   }
 }
 
@@ -530,28 +685,34 @@ input {
   right: var(--espacio-md);
 }
 
-.taza--intro {
-  --taza-tamano: var(--taza-tamano-intro);
+/* El vaso de la introducción, con un pequeño reloj que cuenta debajo. */
+.intro__ilustracion {
+  display: grid;
+  justify-items: center;
+  gap: var(--espacio-md);
 
+  /* Aparece vacío y subiendo un poco. */
   opacity: 0;
-  scale: 0.9;
+  translate: 0 var(--intro-subida);
   transition:
     opacity calc(var(--intro-ritmo) * 1.5) ease-out,
-    scale calc(var(--intro-ritmo) * 1.5) ease-out;
+    translate calc(var(--intro-ritmo) * 1.5) ease-out;
 }
 
-.taza--intro .reloj {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: calc(var(--taza-tamano) * 0.24);
-  color: var(--color-sobre-espresso);
+.vaso--intro {
+  --vaso-ancho: var(--vaso-ancho-intro);
 }
 
-.escena-1 .taza--intro {
+.intro__reloj {
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-titulo);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--color-texto-secundario);
+}
+
+.escena-1 .intro__ilustracion {
   opacity: 1;
-  scale: 1;
+  translate: 0 0;
 }
 
 /* Bloque de texto: alineado a la izquierda, con un ancho de lectura cómodo. */
@@ -696,8 +857,8 @@ input {
     gap: var(--espacio-3xl);
   }
 
-  .taza--intro {
-    --taza-tamano: var(--taza-tamano-intro-ancha);
+  .vaso--intro {
+    --vaso-ancho: var(--vaso-ancho-intro-ancha);
   }
 
   .intro__saltar {

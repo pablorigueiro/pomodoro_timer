@@ -60,7 +60,7 @@ const elementos = {
   selectorModo: document.getElementById('selector-modo'),
   radiosModo: document.querySelectorAll('input[name="modo"]'),
   reloj: document.getElementById('reloj'),
-  taza: document.getElementById('taza'),
+  vaso: document.getElementById('vaso'),
   etiquetaSesion: document.getElementById('etiqueta-sesion'),
   tituloRomana: document.getElementById('titulo-modo-romana'),
   tituloCursiva: document.getElementById('titulo-modo-cursiva'),
@@ -126,6 +126,21 @@ function tiempoRestanteMs() {
 // 5. PINTAR: pone la pantalla de acuerdo con el estado
 // ============================================================
 
+// Progreso a partir del cual caen los hielos al vaso: cuando acaba de servirse el
+// sirope. El valor vive en tokens.css (--vaso-tramo-sirope) y se lee aquí una vez,
+// para que el CSS y el JavaScript no se desincronicen.
+const UMBRAL_HIELO =
+  parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vaso-tramo-sirope')) || 0.12;
+
+// Pone un vaso (el de la app o el de la introducción) en un modo y un progreso.
+// El CSS hace el resto: qué bebida, hasta dónde llega cada capa y si hay hielo.
+function pintarVaso(vaso, modo, progreso) {
+  if (vaso.dataset.modo !== modo) vaso.dataset.modo = modo;
+  vaso.style.setProperty('--progreso', progreso);
+  // El hielo solo va en la bebida de Focus.
+  vaso.toggleAttribute('data-hielo', modo === 'trabajo' && Number(progreso) >= UMBRAL_HIELO);
+}
+
 function pintarReloj() {
   const segundos = segundosVisibles(tiempoRestanteMs());
   const texto = formatearMMSS(segundos);
@@ -135,8 +150,12 @@ function pintarReloj() {
   const titulo = `${prefijo}${texto} · ${NOMBRES_MODO[estado.modo]}`;
 
   // Parte del ciclo ya transcurrida (0 = recién empezado, 1 = terminado).
-  // El CSS la usa para llenar el aro de crema de la taza.
-  const progreso = (1 - (segundos * 1000) / DURACIONES_MS[estado.modo]).toFixed(4);
+  // El CSS la usa para llenar el vaso. Durante el aviso de fin, el vaso sigue
+  // mostrando la bebida que se acaba de terminar, llena (y con gotas).
+  const modoVaso = estado.aviso ? modoOpuesto(estado.modo) : estado.modo;
+  const progreso = estado.aviso
+    ? '1'
+    : (1 - (segundos * 1000) / DURACIONES_MS[estado.modo]).toFixed(4);
 
   // Solo se toca la página si algo ha cambiado (se comprueba 4 veces por segundo).
   if (elementos.reloj.textContent !== texto) {
@@ -150,8 +169,11 @@ function pintarReloj() {
   }
   // También va aparte: con el mismo número, el progreso cambia si cambia el modo
   // (05:00 es el final del trabajo, pero el principio del descanso).
-  if (elementos.taza.style.getPropertyValue('--progreso') !== progreso) {
-    elementos.taza.style.setProperty('--progreso', progreso);
+  if (
+    elementos.vaso.style.getPropertyValue('--progreso') !== progreso ||
+    elementos.vaso.dataset.modo !== modoVaso
+  ) {
+    pintarVaso(elementos.vaso, modoVaso, progreso);
   }
 }
 
@@ -280,7 +302,7 @@ function comprobarReloj() {
 
 function terminarCiclo() {
   const modoTerminado = estado.modo;
-  const modoSiguiente = modoTerminado === 'trabajo' ? 'descanso' : 'trabajo';
+  const modoSiguiente = modoOpuesto(modoTerminado);
 
   pararCuentaAtras();
 
@@ -306,6 +328,11 @@ function terminarCiclo() {
         `Break time, ${textoMinutos(minutosSiguiente)}. Press Start when you're ready.`
       : `Break's over. Focus time, ${textoMinutos(minutosSiguiente)}. Press Start when you're ready.`
   );
+}
+
+// Al terminar un modo siempre viene el otro.
+function modoOpuesto(modo) {
+  return modo === 'trabajo' ? 'descanso' : 'trabajo';
 }
 
 // 1 → "1 pomodoro", 2 → "2 pomodoros"
@@ -368,12 +395,12 @@ function tocarNota(frecuencia, cuando, duracion) {
 // 8. INTRODUCCIÓN (onboarding)
 // Una escena que se construye por pasos. El CSS hace aparecer cada parte
 // según la clase .escena-N del <dialog>; aquí solo se decide CUÁNDO pasa
-// cada cosa y se hace contar el reloj de la taza.
+// cada cosa y se hace contar el reloj del vaso.
 // ============================================================
 
 const intro = {
   dialogo: document.getElementById('intro'),
-  taza: document.getElementById('intro-taza'),
+  vaso: document.getElementById('intro-vaso'),
   reloj: document.getElementById('intro-reloj'),
   botonSaltar: document.getElementById('intro-saltar'),
   botonEmpezar: document.getElementById('intro-empezar'),
@@ -421,19 +448,18 @@ function mostrarEscena(numero) {
   intro.dialogo.classList.add(`escena-${numero}`);
 }
 
-// Pone la taza de la introducción en un modo, con su color y el reloj a cero.
-function prepararTazaIntro(modo) {
-  intro.taza.dataset.modo = modo;
-  intro.taza.dataset.estado = 'corriendo'; // reloj del color del modo
-  delete intro.taza.dataset.aviso;
-  intro.taza.style.setProperty('--progreso', 0);
+// Pone el vaso de la introducción en un modo, vacío y con el reloj a cero.
+function prepararVasoIntro(modo) {
+  intro.vaso.dataset.estado = 'corriendo'; // los hielos se balancean, como con el reloj en marcha
+  delete intro.vaso.dataset.aviso;
+  pintarVaso(intro.vaso, modo, 0);
   intro.reloj.textContent = formatearMMSS(0);
 }
 
-// El reloj de la taza cuenta de 00:00 hasta segundosFinales mientras el aro se llena.
+// El reloj de debajo del vaso cuenta de 00:00 hasta segundosFinales mientras el vaso se llena.
 // Empieza rápido y frena al final (como el marcador del vídeo de referencia).
 function contarIntro(modo, segundosFinales, duracionMs) {
-  prepararTazaIntro(modo);
+  prepararVasoIntro(modo);
   cancelAnimationFrame(intro.idAnimacion);
   const inicio = performance.now();
 
@@ -441,7 +467,7 @@ function contarIntro(modo, segundosFinales, duracionMs) {
     const avance = Math.min(1, (momento - inicio) / duracionMs);
     const suavizado = 1 - (1 - avance) ** 3; // "ease-out": frena al final
     intro.reloj.textContent = formatearMMSS(Math.round(suavizado * segundosFinales));
-    intro.taza.style.setProperty('--progreso', suavizado);
+    pintarVaso(intro.vaso, modo, suavizado);
     if (avance < 1) {
       intro.idAnimacion = requestAnimationFrame(fotograma);
     }
@@ -452,10 +478,10 @@ function contarIntro(modo, segundosFinales, duracionMs) {
 // Estado final de la escena: lo que se ve al terminar (o de golpe, sin animación).
 function mostrarFinalIntro() {
   for (let n = 1; n <= NUMERO_ESCENAS; n++) mostrarEscena(n);
-  prepararTazaIntro('descanso');
+  prepararVasoIntro('descanso');
   intro.reloj.textContent = formatearMMSS(5 * 60);
-  intro.taza.style.setProperty('--progreso', 1);
-  intro.taza.dataset.aviso = 'fin';
+  pintarVaso(intro.vaso, 'descanso', 1);
+  intro.vaso.dataset.aviso = 'fin';
 }
 
 function abrirIntro({ primeraVez = false } = {}) {
@@ -463,7 +489,7 @@ function abrirIntro({ primeraVez = false } = {}) {
   intro.primeraVez = primeraVez;
   intro.cerrando = false;
   limpiarIntro();
-  prepararTazaIntro('trabajo');
+  prepararVasoIntro('trabajo');
   intro.dialogo.showModal();
   // El navegador enfocaría "Skip" (el primer botón). Empezamos en el propio dialog.
   intro.dialogo.focus();
@@ -475,7 +501,7 @@ function abrirIntro({ primeraVez = false } = {}) {
   }
 
   // Guion de la escena, medido en "pasos" del ritmo (r = 0.6 s → unos 6 s en total):
-  programarIntro(() => mostrarEscena(1), 50);                     // se enciende la luz y aparece la taza
+  programarIntro(() => mostrarEscena(1), 50);                     // aparece el vaso vacío
   programarIntro(() => {                                          // trabajo: cuenta hasta 25:00
     mostrarEscena(2);
     contarIntro('trabajo', 25 * 60, r * 3);
@@ -484,9 +510,9 @@ function abrirIntro({ primeraVez = false } = {}) {
     mostrarEscena(3);
     contarIntro('descanso', 5 * 60, r * 2.5);
   }, r * 5);
-  programarIntro(() => {                                          // sale vapor: "tu café está listo"
+  programarIntro(() => {                                          // gotas: "tu bebida está lista"
     mostrarEscena(4);
-    intro.taza.dataset.aviso = 'fin';
+    intro.vaso.dataset.aviso = 'fin';
   }, r * 8);
   programarIntro(() => mostrarEscena(5), r * 9.5);                // aparece "Empezar"
 }
@@ -516,7 +542,7 @@ function cerrarIntro() {
   }, r);
 }
 
-// Entrada en cascada de la app (ver sección 9 de styles.css).
+// Entrada en cascada de la app (ver sección 11 de styles.css).
 function construirApp(r) {
   // La primera vez, el foco va directo a Start: se puede empezar pulsando Enter.
   // Si se abrió con "How it works", el navegador devuelve el foco a ese botón.

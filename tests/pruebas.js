@@ -233,9 +233,9 @@ async function pruebas() {
   comprobar('el foco empieza en la propia introducción', d.activeElement.id, 'intro');
   // La cuenta del trabajo va de 0,9 s a 2,7 s y la del descanso empieza a los 3 s.
   await esperar(2850);
-  comprobar('a mitad de escena el reloj de la taza ya contó hasta 25:00', $('#intro-reloj').textContent, '25:00');
+  comprobar('a mitad de escena el reloj del vaso ya contó hasta 25:00', $('#intro-reloj').textContent, '25:00');
   await esperar(3000);
-  comprobar('al final la taza está en descanso, 05:00', [$('#intro-taza').dataset.modo, $('#intro-reloj').textContent], ['descanso', '05:00']);
+  comprobar('al final el vaso está en descanso, 05:00', [$('#intro-vaso').dataset.modo, $('#intro-reloj').textContent], ['descanso', '05:00']);
   comprobar("al final se ve el botón Let's brew", w.getComputedStyle($('#intro-empezar')).visibility, 'visible');
   $('#intro-empezar').click();
   await esperar(900);
