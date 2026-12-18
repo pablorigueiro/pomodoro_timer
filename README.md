@@ -1,7 +1,9 @@
 # Pomodoro Timer
 
-Temporizador Pomodoro sencillo y responsive: **25 minutos de trabajo y 5 de descanso**,
-con aviso al terminar cada ciclo y contador de pomodoros de la sesión.
+Temporizador Pomodoro tranquilo y responsive, con estética de cafetería de día: un vaso que
+se llena mientras trabajas, **duraciones a elegir** (25/45/50 min o las tuyas), **lista de
+tareas del día** con los pomodoros de cada una, aviso al terminar cada ciclo y una
+introducción animada. La interfaz está en inglés.
 
 Hecho con HTML, CSS y JavaScript puro (sin frameworks ni herramientas de build) como
 proyecto de aprendizaje de UI/UX y desarrollo web, desde la investigación hasta la publicación.
@@ -26,8 +28,9 @@ Y abre <http://localhost:8000>. También sirve la extensión **Live Server** de 
 ```
 pomodoro_timer/
 ├── index.html          # Página principal
-├── css/styles.css      # Estilos
-├── js/app.js           # Lógica del temporizador
+├── css/tokens.css      # Sistema visual en variables (colores, tipografía, espacios…)
+├── css/styles.css      # Estilos de los componentes (solo usan los tokens)
+├── js/app.js           # Lógica: temporizador, ajustes, tareas e introducción
 ├── assets/
 │   ├── sounds/         # Sonidos de aviso (vacía: el aviso se genera con Web Audio)
 │   └── icons/          # Iconos y favicon
@@ -60,11 +63,21 @@ pomodoro_timer/
 - [x] Añadir aviso sonoro y contador de pomodoros
 
 ### 6. Pruebas
-- [ ] Revisar todos los criterios de terminado del MVP → [docs/05-pruebas.md](docs/05-pruebas.md)
+- [x] Revisar los criterios de terminado con pruebas automáticas → [docs/05-pruebas.md](docs/05-pruebas.md)
 - [ ] Probar en móvil y en escritorio (Chrome, Firefox, Safari)
-- [ ] Probar con teclado
+- [x] Probar con teclado (Chrome)
 
 ### 7. Publicación
 - [x] Subir el repositorio a GitHub
 - [x] Activar GitHub Pages (rama `main`, carpeta raíz)
 - [x] Actualizar el enlace de la demo en este README
+
+### 8. Versión 2
+- [x] Interfaz e introducción en inglés
+- [x] Nuevo tema claro "Cafetería de autor, de día" → [docs/04-sistema-visual.md](docs/04-sistema-visual.md)
+- [x] Vaso que se llena por capas, en lugar de la taza
+- [x] Nueva introducción de 4 pasos
+- [x] Ajustes de duración (con pruebas)
+- [x] Lista de tareas del día (con pruebas)
+- [x] Documentación actualizada → [docs/01-mvp.md](docs/01-mvp.md)
+- [ ] Pruebas manuales en Safari, Firefox, móvil real y VoiceOver

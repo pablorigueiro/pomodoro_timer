@@ -361,7 +361,7 @@ function terminarCiclo() {
     }
   }
 
-  // Cambia de modo, pero NO arranca solo: espera a que la persona pulse Iniciar
+  // Cambia de modo, pero NO arranca solo: espera a que la persona pulse Start
   // (decisión de los wireframes: control del usuario).
   cargarModo(modoSiguiente);
 
@@ -959,7 +959,7 @@ elementos.botonPrincipal.addEventListener('click', () => {
   if (estado.fase === 'corriendo') {
     pausar();
   } else {
-    iniciar(); // sirve igual para "Iniciar" y para "Continuar"
+    iniciar(); // sirve igual para "Start" y para "Resume"
   }
 });
 

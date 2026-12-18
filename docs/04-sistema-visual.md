@@ -2,28 +2,33 @@
 
 Las reglas visuales del proyecto. Cada valor de aquí es una variable CSS en
 [`css/tokens.css`](../css/tokens.css), para cambiar el diseño desde un único sitio.
+`styles.css` solo usa esas variables, nunca colores ni medidas sueltos.
 
-## 0. Idea de partida: "Cafetería al caer la tarde"
+## 0. Idea de partida: "Cafetería de autor, de día"
 
-**Dirección:** cálida y acogedora (*cozy*), como estudiar en una cafetería con la luz de las
-lámparas. Fondo de **madera oscura**, texto **crema de leche** y dos acentos que explican el modo:
-**caramelo para trabajar** (el café con leche) y **azul porcelana para descansar** (la taza de té).
+**Dirección:** una cafetería de especialidad a media mañana. Papel crema liso, tinta de café
+casi negra, un toque de caramelo y mucho aire. Es la misma cafetería que la versión anterior,
+pero de día: más clara, más ordenada y con más sitio para la lista de tareas.
 
-- **Por qué oscuro y cálido:** se mira durante 25 minutos sin cansar, como en la versión
-  anterior, pero el marrón y la luz de lámpara dan el ambiente de cafetería que el gris no tenía.
-- **El protagonista es una taza:** el reloj está dentro de una taza vista desde arriba, y su aro
-  de crema se va llenando con el tiempo. Es la única pieza llamativa; todo lo demás es discreto.
-- **No es solo decoración:** el aro dice cuánto llevas del ciclo, y el vapor que sale de la taza
-  avisa de que el ciclo ha terminado ("tu café está listo").
-- **Qué evité:** el fondo crema con una serif y un acento terracota, que es la estética "cálida"
-  más repetida, y llenar la pantalla de dibujos de café. Hay una sola taza y nada más.
+- **Una carta, no un panel de control:** títulos en una serif de alto contraste que mezclan
+  una palabra en romana y otra en cursiva ("Deep *focus*", "Slow *break*", "Today's *tasks*"),
+  y rótulos diminutos en mayúsculas espaciadas, como los de una carta ("SESSION 2 · FOCUS").
+- **El protagonista es un vaso que se llena:** sirope, hielo, leche y café, por capas. Es la
+  única pieza llamativa; todo lo demás es tranquilo.
+- **El color, con moderación:** el caramelo solo aparece en la palabra en cursiva, en los rótulos
+  y en el anillo de foco. Los botones importantes son de color espresso.
+- **Qué evité:** neones, degradados morados o azules, cristal exagerado (*glassmorphism*),
+  sombras duras, y que la lista de tareas pareciera un tablero tipo Trello (son filas con líneas
+  finas, no tarjetas). Tampoco hay emojis como iconos: los marcadores son granos de café hechos
+  con CSS.
 
-### Por qué se cambió la primera versión
+### Direcciones anteriores
 
-La primera dirección, "Grafito y pastel", era minimalista: fondo gris, rosa y azul pastel y la
-fuente Manrope. Funcionaba, pero se sentía fría y vacía. Se mantuvo lo que funcionaba (fondo
-oscuro, dos acentos suaves, texto siempre junto al color, contraste AA) y se cambió el ambiente.
-Sus valores están al final de `tokens.css`.
+1. **"Grafito y pastel"** (la primera): minimalista, fría y vacía.
+2. **"Cafetería al caer la tarde"**: oscura y cálida, con una taza vista desde arriba. Dio el
+   ambiente, pero era pesada para una página que ahora tiene ajustes y tareas.
+
+Sus valores están al final de `tokens.css`, en "DIRECCIONES ANTERIORES".
 
 ---
 
@@ -31,189 +36,221 @@ Sus valores están al final de `tokens.css`.
 
 | Rol | Variable | Valor | Por qué |
 |-----|----------|-------|---------|
-| Fondo | `--color-fondo` | `#2A1E18` | Madera de nogal oscura, la barra de la cafetería. Cálido, sin llegar al negro. |
-| Superficie | `--color-superficie` | `#3A2B23` | Un escalón más claro para el selector y el botón deshabilitado. |
-| Borde | `--color-borde` | `#8D7766` | Separa zonas (3.83:1) sin llamar la atención. |
-| Texto principal | `--color-texto` | `#F4E9DA` | Crema de leche: más cálido y menos duro que el blanco. |
-| Texto secundario | `--color-texto-secundario` | `#CDB9A3` | Para el título y el contador. Baja la jerarquía sin perder legibilidad. |
-| Trabajo | `--color-trabajo` | `#E8AC6E` | Caramelo: cálido y con energía, como el café con leche. |
-| Descanso | `--color-descanso` | `#A8C6DE` | Azul porcelana: frío y sereno, como una taza de té. |
-| Foco | `--color-foco` | `#FFF1BF` | Crema muy clara y luminosa, para que el foco de teclado se vea en los dos modos. |
+| Fondo | `--color-fondo` | `#F5EFE6` | Crema muy claro y liso, sin grano ni halo |
+| Superficie | `--color-superficie` | `#FFFCF7` | Blanco cálido para las tarjetas de ajustes y los campos |
+| Texto | `--color-texto` | `#2A1E17` | Café casi negro: más suave que el negro puro |
+| Texto secundario | `--color-texto-secundario` | `#6B5E55` | Gris cálido para lo que acompaña |
+| Borde | `--color-borde` | `#8F7E6F` | Bordes de controles (botón secundario, campos, casillas) |
+| Línea | `--color-linea` | `#E6DCCF` | Separa las filas de tareas. Solo decora |
+| Focus | `--color-trabajo` | `#96592C` | Caramelo tostado. El propuesto (`#A8693A`) solo daba 3.87:1; se oscureció hasta pasar AA |
+| Break | `--color-descanso` | `#5F6F53` | Salvia apagada: suave y cálida, en lugar del azul porcelana |
+| Espresso | `--color-espresso` | `#2A1E17` | Botón principal y opciones elegidas |
+| Sobre espresso | `--color-sobre-espresso` | `#F5EFE6` | Texto crema encima del espresso |
+| Error | `--color-error` | `#9B3A2B` | Óxido: distinto del caramelo, para los mensajes de error |
+| Deshabilitado | `--color-deshabilitado-fondo` / `-texto` | `#ECE4D9` / `#6E6259` | Botón y opciones bloqueados |
 
-**La taza:**
+**Acento según el modo:** los componentes usan `--color-acento`, nunca `--color-trabajo` ni
+`--color-descanso` directamente. Con `data-modo="descanso"` en el `<body>`, el acento pasa a
+salvia en toda la página. El anillo de foco (`--color-foco`) se redeclara en `:root, [data-modo]`:
+una variable hecha con `var()` se calcula donde se declara, y si solo estuviera en `:root` se
+quedaría siempre en caramelo.
 
-| Parte | Variable | Valor |
-|-------|----------|-------|
-| Borde y asa (porcelana) | `--color-porcelana` | `#EFE6D8` |
-| Platillo | `--color-platillo` | `#D9CBB8` |
-| Café | `--color-cafe` / `--color-cafe-claro` | `#4A2E20` / `#5C3A28` (centro, donde da la luz) |
-| Parte del aro sin llenar | `--color-aro-vacio` | crema al 12 % |
-
-**Ambiente:** un halo de **luz de lámpara** (`--color-lampara`, caramelo al 14 %) cae desde
-arriba, y un **grano** muy fino (`--textura-grano`) quita la sensación de fondo plano, como la
-madera o el papel.
-
-**Caramelo y azul se distinguen también con daltonismo:** el daltonismo más común confunde el
-rojo con el verde, pero conserva el eje azul-amarillo, que es justo el que separa estos dos
-colores. Aun así, el modo siempre va acompañado de texto (ver sección 5).
-
-**Acento según el modo:** los componentes no usan `--color-trabajo` ni `--color-descanso`
-directamente, sino `--color-acento`. Al poner `data-modo="descanso"` en el `<body>`, el acento
-pasa a azul en toda la página, aro de la taza incluido.
+**Caramelo y salvia tienen casi la misma luminosidad.** Con algunos tipos de daltonismo pueden
+parecer iguales, así que el modo **nunca depende solo del color**:
+- se nombra con texto ("Deep focus" / "Slow break", "SESSION 1 · FOCUS");
+- la bebida del vaso cambia de **claridad**: café oscuro en Focus, leche clara en Break.
 
 ### Contraste (WCAG AA)
 
-**Texto normal ≥ 4.5:1** · **bordes y elementos de interfaz ≥ 3:1**.
+**Texto ≥ 4.5:1** (también el pequeño) · **bordes, foco y controles ≥ 3:1**.
 
 | Combinación | Ratio | ¿Cumple? |
 |-------------|-------|----------|
-| Texto principal sobre fondo | **13.50:1** | ✅ AA y AAA |
-| Texto principal sobre el fondo con la luz de lámpara | **10.10:1** | ✅ AA y AAA |
-| Texto secundario sobre fondo / con luz | **8.53:1** / **6.38:1** | ✅ AA |
-| Texto secundario sobre superficie | **7.14:1** | ✅ AA y AAA |
-| Reloj crema sobre el café (centro claro) | **8.38:1** | ✅ AA y AAA |
-| Reloj caramelo sobre el café (centro claro) | **5.05:1** | ✅ AA |
-| Reloj azul sobre el café (centro claro) | **5.64:1** | ✅ AA |
-| Reloj en pausa (secundario) sobre el café (centro claro) | **5.29:1** | ✅ AA |
-| Texto oscuro sobre botón trabajo (normal / hover / pulsado) | **8.14 / 9.44 / 6.29:1** | ✅ AA |
-| Texto oscuro sobre botón descanso (normal / hover / pulsado) | **9.09 / 10.26 / 7.02:1** | ✅ AA |
-| Texto deshabilitado sobre superficie | **4.61:1** | ✅ AA (no es obligatorio, pero así se lee) |
-| Borde sobre fondo | **3.83:1** | ✅ (mínimo 3:1) |
-| Anillo de foco sobre fondo | **14.33:1** | ✅ |
+| Texto sobre fondo / superficie | **14.17 / 15.83:1** | ✅ AA y AAA |
+| Secundario sobre fondo / superficie | **5.47 / 6.11:1** | ✅ AA |
+| Caramelo (rótulos, cursiva) sobre fondo / superficie | **4.88 / 5.45:1** | ✅ AA |
+| Salvia sobre fondo / superficie | **4.73 / 5.28:1** | ✅ AA |
+| Crema sobre espresso (normal / hover / pulsado) | **14.17 / 9.78 / 15.51:1** | ✅ AA y AAA |
+| Deshabilitado sobre su fondo / sobre el fondo / sobre superficie | **4.69 / 5.17 / 5.77:1** | ✅ AA (no es obligatorio, pero así se lee) |
+| Error sobre fondo / superficie | **6.06 / 6.76:1** | ✅ AA |
+| Borde sobre fondo / superficie | **3.41 / 3.81:1** | ✅ (mínimo 3:1) |
+| Anillo de foco caramelo / salvia sobre fondo | **4.88 / 4.73:1** | ✅ (mínimo 3:1) |
 
-*Hover y pulsado:* **hover** = color base con un 20 % de blanco; **pulsado** = color base con
-un 12 % de negro. Es una regla fija, así que los dos modos se comportan igual.
+**Medido también en la página**, no solo en la tabla: un guion recorre cada texto visible, calcula
+su fondo real y su ratio. Se probó en seis estados: intro terminada, app inicial, tareas con un
+error, pausa con los ajustes bloqueados, modo Break e intro abierta en Break. El mínimo fue
+**4.69:1** (el botón Reset deshabilitado) y ningún texto bajó de 4.5:1.
+
+El vaso es una ilustración `aria-hidden`: el tiempo lo da el reloj, así que sus colores no
+necesitan un contraste mínimo.
 
 ---
 
 ## 2. Tipografía
 
-Dos familias de Google Fonts, con papeles muy distintos:
+- **[Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond)**, para los títulos
+  y el reloj. Es una serif de alto contraste, en peso regular y su cursiva.
+  - Tiene **cifras alineadas y de ancho fijo** (`lnum` y `tnum`): con
+    `font-variant-numeric: lining-nums tabular-nums` el reloj no "baila" cada segundo.
+  - Se comprobó con fontTools. Playfair y Fraunces se descartaron porque no tienen `tnum`.
+- **[Jost](https://fonts.google.com/specimen/Jost)**, para la interfaz. Es una sans geométrica y
+  fina, en pesos 400 y 500. Tiene `tnum`. DM Sans se descartó por no tenerlo.
+- **Respaldo:** Garamond / Georgia y la fuente del sistema.
 
-- **[Young Serif](https://fonts.google.com/specimen/Young+Serif)**, para el título y el reloj.
-  Es una serif robusta y redondeada que recuerda a los rótulos pintados de las cafeterías.
-  Tiene un solo grosor (400).
-- **[Nunito](https://fonts.google.com/specimen/Nunito)**, para la interfaz (botones, selector y
-  contador). Sus terminaciones redondeadas acompañan a la taza y se lee bien en tamaños pequeños.
-  Pesos 400, 500 y 700.
-- **Respaldo:** si no cargan, se usan Georgia (serif) y la fuente del sistema. La página sigue
-  viéndose bien.
+| Elemento | Variable | Tamaño | Fuente |
+|----------|----------|--------|--------|
+| Reloj | `--texto-reloj` | `clamp(4.5rem, 20vw, 8.5rem)` → 72–136 px | Cormorant 400 |
+| Títulos ("Deep *focus*") | `--texto-titulo-grande` | `clamp(2.5rem, 7vw, 3.5rem)` → 40–56 px | Cormorant 400 + cursiva |
+| Nombre, "Now brewing", estado vacío | `--texto-titulo` | 1.375rem (22 px) | Cormorant |
+| Texto | `--texto-base` | 1rem (16 px) | Jost 400 |
+| Texto pequeño | `--texto-pequeno` | 0.875rem (14 px) | Jost 400 |
+| Botones | `--texto-boton` | 0.8125rem (13 px), mayúsculas, `0.16em` | Jost 500 |
+| **Etiqueta** | `--texto-etiqueta` | 0.6875rem (11 px), mayúsculas, `0.2em` | Jost 500 |
 
-| Elemento | Variable | Tamaño | Fuente y peso | Por qué |
-|----------|----------|--------|---------------|---------|
-| Reloj | `--texto-reloj` | `clamp(3.25rem, 17vw, 5rem)` → 52–80 px | Young Serif 400 | Crece con la pantalla y siempre cabe dentro de la taza. |
-| Título | `--texto-titulo` | 1.5rem (24 px) | Young Serif 400 | El "rótulo" de la cafetería, discreto en color. |
-| Texto | `--texto-base` | 1rem (16 px) | Nunito 500 / 700 | 16 px es el mínimo cómodo en móvil. |
-| Texto pequeño | `--texto-pequeno` | 0.875rem (14 px) | Nunito 400 | Contador. |
-
-- **Cifras del reloj (`font-variant-numeric: lining-nums tabular-nums`):**
-  - Young Serif trae por defecto cifras "de estilo antiguo" (el 5 baja por debajo de la línea)
-    y de distinto ancho.
-  - `lining-nums` las pone todas a la misma altura, y `tabular-nums` les da el mismo ancho para
-    que el reloj no "baile" cada segundo.
-  - Se comprobó que la fuente trae las dos funciones (`lnum` y `tnum`). Otras candidatas, como
-    Fraunces, se descartaron porque no tienen cifras de ancho fijo.
-- **No se usa negrita en Young Serif:** como solo tiene un grosor, el navegador la "falsearía"
-  engordando las letras, y se vería mal.
-- **El reloj es más pequeño que en la versión anterior** (52–80 px frente a 72–144 px) porque
-  ahora el protagonista es la taza entera, que mide 232–336 px. Sigue leyéndose a un brazo de
-  distancia.
+- **La etiqueta va en minúsculas en el HTML** y las mayúsculas las pone el CSS
+  (`text-transform`). Así los lectores de pantalla no la deletrean letra a letra.
+- **El reloj va en peso regular**, no en negrita: el contraste del trazo ya le da presencia.
 
 ---
 
-## 3. Espaciado y la taza
+## 3. Espaciado y composición
 
-Escala basada en múltiplos de 8, igual que antes: `--espacio-xs` (8 px) … `--espacio-2xl` (64 px).
+Escala de 8: `--espacio-xs` (8 px) … `--espacio-3xl` (96 px, el "aire" entre bloques grandes).
 
 | Variable | Valor | Uso |
 |----------|-------|-----|
-| `--taza-tamano` | `clamp(14.5rem, 72vw, 21rem)` → 232–336 px | Diámetro de la taza: fluida, como el reloj |
-| `--taza-borde` | 10 px | Canto de porcelana |
-| `--platillo-ancho` | 14 px | Cuánto asoma el platillo alrededor |
-| `--aro-grosor` | 8 px | Aro de crema que marca el progreso |
-| `--ancho-maximo` | 32rem (512 px) | El contenido no se estira en escritorio |
+| `--ancho-maximo` | 72rem (1152 px) | Caben las dos columnas en escritorio |
+| `--ancho-lectura` | 28rem | Texto de la introducción, unas 55 letras por línea |
+| `--ancho-tareas` | 40rem | La lista de tareas |
 | `--tactil-minimo` | 44 px | Área mínima de toque |
+| `--tamano-casilla` | 24 px | Casilla de las tareas (mínimo WCAG 2.5.8; su etiqueta también se pulsa) |
 
-**Cómo está hecha la taza (solo CSS):** un círculo con borde de porcelana; el platillo es una
-sombra sólida alrededor; el asa es un pseudoelemento (`::after`); y el aro de progreso es un
-`conic-gradient` (un "quesito" que crece) recortado con una máscara para dejar solo el borde.
-`app.js` le pasa la variable `--progreso`, de 0 a 1.
+**Composición:**
+- **Móvil:** todo apilado. Ajustes, el vaso, y debajo la etiqueta, el título, el selector, el
+  reloj, los controles y el contador. Después, las tareas.
+- **Desde 40rem:** la cabecera muestra los enlaces y las tarjetas de ajustes van en fila, con
+  la leyenda a la izquierda.
+- **Desde 60rem:** el temporizador pasa a dos columnas, con el texto a la izquierda y el vaso a
+  la derecha.
 
 ---
 
-## 4. Bordes y radios
+## 4. Bordes, radios y sombras
 
 | Variable | Valor | Uso |
 |----------|-------|-----|
-| `--radio-completo` | 999 px (píldora) | Botones: suaves y "tocables" |
-| `--radio-pequeno` | 12 px | Selector de modo. Algo más redondeado que antes, a juego con la taza |
-
-- **Grosor de borde:** 1 px. **Anillo de foco:** 3 px, separado 3 px.
-- **Sombras:** solo una, la de la taza sobre la mesa (`--sombra-taza`), porque es el único
-  objeto "físico" de la pantalla. El resto marca la profundidad con `--color-superficie`.
-
----
-
-## 5. Estados
-
-### Botón principal (Iniciar / Pausar / Continuar)
-
-| Estado | Aspecto |
-|--------|---------|
-| **Normal** | Fondo `--color-acento` (caramelo o azul), texto oscuro, píldora |
-| **Hover** (solo con ratón) | `--color-acento-hover`, un tono más claro |
-| **Pulsado** | `--color-acento-pulsado` y `scale(0.98)`: se "hunde" |
-| **Foco** (teclado) | Anillo de 3 px `--color-foco` separado 3 px |
-| **Deshabilitado** | Fondo `--color-superficie`, texto `--color-deshabilitado-texto`, `cursor: not-allowed` |
-
-### La taza y el reloj
-
-| Estado | Aspecto |
-|--------|---------|
-| Parado | Reloj crema; aro vacío (o lleno hasta donde se quedó) |
-| En marcha | Reloj en `--color-acento`; el aro se llena en el sentido de las agujas del reloj |
-| Pausado | Reloj en `--color-texto-secundario` y el botón dice "Continuar" |
-| Modo trabajo / descanso | Acento caramelo / azul y la palabra "Trabajo" / "Descanso" visible |
-| Ciclo terminado | El reloj toma el color del nuevo modo, **sale vapor de la taza** 4 veces (`--vapor-*`), el título de la pestaña empieza por "¡Tiempo!" y suena un aviso. Dura hasta la siguiente acción. |
-
-- *Por qué el modo siempre lleva texto:* el color nunca debe ser la única forma de dar
-  información (WCAG). La palabra "Trabajo" o "Descanso" siempre acompaña al color.
-- *Movimiento:* el vapor es el único movimiento que no provoca la persona, y solo aparece al
-  terminar un ciclo. Con "reducir movimiento" activado no se mueve: se queda quieto y visible
-  mientras dura el aviso, y las transiciones duran 0 ms.
+| `--radio-completo` | 999 px | Píldoras: botones, opciones, campos |
+| `--radio-pequeno` | 12 px | Tarjetas de ajustes y la tarjeta de ejemplo de la intro |
+| `--borde-grosor` | 1 px | Bordes finos |
+| `--foco-grosor` / `--foco-separacion` | 2 px / 3 px | Anillo de foco fino, en el color del modo y separado del control |
+| `--sombra-suave` | doble sombra muy difusa | Tarjetas: separan sin "flotar" |
+| `--color-sombra-vaso` | sombra en el suelo | Bajo el vaso, como sobre una mesa |
 
 ---
 
-## 6. Introducción (onboarding)
+## 5. Componentes
 
-**Referencia:** un vídeo de Dribbble en el que la pantalla se vacía, un halo de luz crece, el
-indicador central se construye mientras su número sube contando, y después el resto de la
-interfaz aparece en cascada a su alrededor. Se adaptó a la cafetería: **"se prepara tu café"**.
+### Botones
+| Estado | Principal (espresso) | Secundario (borde fino) |
+|--------|----------------------|-------------------------|
+| Normal | Fondo espresso, texto crema, mayúsculas espaciadas | Transparente, borde `--color-borde` |
+| Hover (solo con ratón) | `--color-espresso-hover` | Fondo superficie |
+| Pulsado | `--color-espresso-pulsado` + `scale(0.98)` | Fondo superficie + `scale(0.98)` |
+| Foco | Anillo de 2 px en el acento, separado 3 px | Igual |
+| Deshabilitado | Fondo y texto deshabilitados, `not-allowed` | Igual |
 
-Es un `<dialog>` a pantalla completa. Todo se mide en pasos de `--intro-ritmo` (0,6 s), así que
-cambiar ese único valor acelera o frena la escena entera. `app.js` lee la misma variable.
+### Píldoras (`.pildoras`)
+Radios nativos ocultos a la vista, con su etiqueta como píldora. Las usan el selector de modo y
+las duraciones. La no elegida es solo texto secundario; la elegida va rellena en espresso. El
+anillo de foco se dibuja en la etiqueta. Desactivadas, la elegida se sigue viendo.
 
-| Momento | Pasos | Qué pasa |
-|---------|-------|----------|
-| 0 s | 0 | Se enciende la luz: un halo cálido crece tras la taza y la taza aparece. |
-| 0,9 s | 1,5 | Entra el título. La taza cuenta de 00:00 a **25:00** en caramelo y su aro se llena. Entra el paso "Trabaja 25 minutos". |
-| 3 s | 5 | La taza pasa a **azul porcelana** y cuenta hasta **05:00**. Entra el paso "Descansa 5 minutos". |
-| 4,8 s | 8 | **Sale vapor.** Entra el paso "Cada bloque suma un pomodoro". |
-| 5,7 s | 9,5 | Aparece el botón **Empezar**. |
-| Al pulsar Empezar | — | La escena se desvanece, queda la madera vacía y la app se construye en cascada: taza, selector, botones, contador y cabecera. |
+### Ajustes
+Tarjetas pequeñas (superficie, 12 px, sombra suave). La leyenda es una etiqueta del color de su
+modo: "STUDY" en caramelo y "BREAK" en salvia. El campo "Custom" es una píldora con borde fino.
+Si no es válido, su borde se engrosa en óxido y el mensaje lo explica con palabras.
 
-- **Por qué la taza cuenta:** es el equivalente del número que sube en la referencia, pero
-  además enseña el método. Se ve en acción lo que dura cada parte.
-- **Nada desaparece antes de poder leerse:** los textos se acumulan, no se sustituyen. Así
-  nadie se queda sin leer un paso por leer despacio.
-- **Siempre se puede salir:** "Saltar" está visible desde el principio, y también funciona Esc.
-- **Teclado y lector de pantalla:** el `<dialog>` modal mantiene el foco dentro y oculta la
-  app de detrás.
-  - El foco empieza en el propio dialog, así que se anuncia su título.
-  - "Empezar" no se puede enfocar hasta que se ve.
-  - Al cerrar, el foco va a "Iniciar".
-- **Reducir movimiento:** la escena aparece completa y quieta, y "Empezar" cierra al instante.
-- **Solo la primera vez:** se recuerda en `localStorage`. "Cómo funciona", en la cabecera, la
-  vuelve a abrir.
-- **Contraste:** el halo (`--color-resplandor`, caramelo al 22 %) aclara el fondo hasta
-  `#543D2B`. Sobre él, el texto da 8.42:1 y el secundario 5.32:1.
+### Tareas
+Filas separadas por `--color-linea`, sin tarjetas.
+- **Casilla:** un checkbox nativo con `appearance: none`, redondo; marcado, se rellena de espresso
+  con una marca crema.
+- **Completar:** un tachado que se dibuja de izquierda a derecha (un fondo de 1 px que crece,
+  también en varias líneas) y el texto pasa a secundario.
+- **"Set as current":** un botón mini con texto de etiqueta; pulsado (`aria-pressed="true"`),
+  se rellena de espresso.
+- **Borrar:** una "×" hecha con dos líneas de CSS. Con ratón, aparece al pasar por la fila o al
+  llegar con el teclado; en pantallas táctiles se ve siempre.
+- **Granos de café (`.grano`):** una elipse inclinada con el surco claro. Marcan los pomodoros de
+  cada tarea y los pasos de la introducción.
+
+---
+
+## 6. El vaso
+
+Un vaso alto visto de frente, hecho solo con CSS y reutilizable: la misma estructura y las
+mismas clases en la app y en la introducción. Es `aria-hidden`.
+
+**Cómo se llena:** `app.js` le pasa `--progreso` (de 0 a 1) y `data-modo`. Cada capa calcula
+su altura con `clamp()`:
+
+| Progreso | Focus |
+|----------|-------|
+| 0 → 0.12 | Sirope oscuro en el fondo (`--color-sirope`) |
+| 0.12 | **Caen los hielos** con un pequeño rebote (`--transicion-hielo`). `app.js` pone `data-hielo` |
+| 0.12 → 0.55 | Leche (`--color-leche`) |
+| 0.55 → 1 | Café por encima (`--color-cafe`) |
+
+- **Break:** una sola bebida más clara, leche con canela (`--color-leche-canela`), que también se
+  llena con el progreso.
+- **Bordes difuminados:** cada capa lleva `filter: blur()` y se sale por los lados y por abajo,
+  donde el vidrio la recorta. Así solo se ve suave la línea entre capas.
+- **Pausa:** los hielos dejan de balancearse (`animation-play-state: paused`) y el reloj se
+  atenúa a secundario.
+- **Fin de ciclo (`data-aviso="fin"`):**
+  - gotas de condensación que resbalan y un brillo que cruza el vaso, 4 veces
+    (`--aviso-duracion`, `--aviso-repeticiones`);
+  - mientras dura el aviso, el vaso muestra **lleno** el ciclo que acaba de terminar.
+- **Reducir movimiento:** no hay gotas, ni caídas, ni balanceos. El aviso queda como un brillo
+  quieto en el centro del vaso.
+
+---
+
+## 7. Introducción (onboarding)
+
+Un `<dialog>` a pantalla completa, transparente: el color lo pone su `::backdrop`, que pasa de
+blanco cálido a crema al empezar. El vaso grande va a la izquierda (arriba en móvil) y el texto a
+la derecha, con mucho aire. Todo se mide en pasos de `--intro-ritmo` (0,6 s), y `app.js` lee la
+misma variable.
+
+| Momento | Escena | Qué pasa |
+|---------|--------|----------|
+| 0 s | 1 | El fondo se templa; el vaso vacío aparece subiendo un poco. |
+| 0,7 s | 2 | Etiqueta "HOW IT WORKS", título "A timer to *focus*, slowly." y paso 1. El vaso se llena con las capas de Focus y el número de debajo cuenta de 00:00 a los minutos de Focus. |
+| 2,5 s | 3 | Paso 2. El vaso pasa a la bebida de Break y cuenta hasta sus minutos. |
+| 3,9 s | 4 | Paso 3. Aparece una lista de ejemplo ("Read chapter 3", "Finish slides"): la primera se tacha y gana un grano. |
+| 5,4 s | 5 | Paso 4 y gotas en el vaso. |
+| 6,3 s | 6 | Aparece "LET'S BREW". |
+| Al cerrar | — | **Fundido cruzado:** la escena y su fondo se desvanecen mientras la app se construye debajo (ajustes → título y reloj → vaso → controles → tareas). |
+
+- **Los minutos son los elegidos:** los pasos 1 y 2 y la cuenta salen de `DURACIONES_MS`. En el
+  HTML no hay números fijos.
+- **Los marcadores son granos:** caramelo (Focus), salvia (Break) y neutros.
+- **Nada desaparece antes de poder leerse:** los textos se acumulan.
+- **Teclado y lector de pantalla:**
+  - el foco empieza en el propio dialog, así que se anuncia su título;
+  - "Let's brew" no se puede enfocar hasta que se ve;
+  - "Skip" y Esc cierran;
+  - la ilustración (vaso, número y lista de ejemplo) es `aria-hidden`.
+- **Reducir movimiento:** todo aparece visible desde el principio, con el vaso lleno y quieto y
+  sin gotas.
+
+---
+
+## 8. Movimiento
+
+- **Lento y suave:** de 200 a 600 ms con `ease-out`. Lo único con rebote es la caída del hielo
+  y el grano que gana una tarea.
+- **Entrada de la app** (tras la intro): ajustes → título y reloj → vaso → controles → tareas.
+- **Tareas:** al añadir o borrar, la fila se funde y cambia de alto con suavidad (`grid-template-rows`
+  de `0fr` a `1fr`). Al completar, primero se ve el tachado y después la fila baja al final.
+- **Reducir movimiento:** las transiciones duran 0 ms, la intro aparece terminada y no hay gotas,
+  caídas ni balanceos. El desplazamiento suave de los enlaces de la cabecera también se desactiva.
