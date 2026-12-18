@@ -6,7 +6,7 @@
   variables y nunca valores sueltos. Así, para cambiar el diseño basta con tocar este archivo.
 
   Explicación de cada decisión: docs/04-sistema-visual.md
-  Paleta: "Grafito y pastel" (elegida). Las alternativas descartadas están al final.
+  Dirección: "Cafetería al caer la tarde" (elegida). Las anteriores están al final.
 */
 
 :root {
@@ -20,29 +20,45 @@
      Los ratios están anotados al lado de cada color.
      ============================================================ */
 
-  /* Neutros: grafito cálido, ni negro puro ni gris azulado frío */
-  --color-fondo:            #1E1E1C;
-  --color-superficie:       #292926; /* zonas elevadas: selector de modo, botón secundario */
-  --color-borde:            #6F6E68; /* 3.26:1 sobre fondo (mínimo para bordes: 3:1) */
-  --color-texto:            #F0EEE8; /* 14.39:1 sobre fondo, 12.57:1 sobre superficie */
-  --color-texto-secundario: #AEACA4; /*  7.34:1 sobre fondo,  6.42:1 sobre superficie */
+  /* Neutros: madera de nogal y crema de leche */
+  --color-fondo:            #2A1E18; /* madera oscura, la barra de la cafetería */
+  --color-superficie:       #3A2B23; /* un tono más claro: selector, botón deshabilitado */
+  --color-borde:            #8D7766; /* 3.83:1 sobre fondo (mínimo para bordes: 3:1) */
+  --color-texto:            #F4E9DA; /* crema de leche. 13.50:1 sobre fondo, 11.30:1 sobre superficie */
+  --color-texto-secundario: #CDB9A3; /*  8.53:1 sobre fondo,  7.14:1 sobre superficie */
 
-  /* Modo trabajo: rosa pastel */
-  --color-trabajo:          #E9A3C0; /* 8.32:1 sobre fondo */
-  --color-trabajo-hover:    #EDB5CD; /* 9.61:1 con texto oscuro encima */
-  --color-trabajo-pulsado:  #CD8FA9; /* 6.44:1 con texto oscuro encima */
+  /* Modo trabajo: caramelo (café con leche) */
+  --color-trabajo:          #E8AC6E; /* 8.14:1 sobre fondo */
+  --color-trabajo-hover:    #EDBD8B; /* 9.44:1 con texto oscuro encima */
+  --color-trabajo-pulsado:  #CC9761; /* 6.29:1 con texto oscuro encima */
 
-  /* Modo descanso: azul pastel */
-  --color-descanso:         #A9C4EE; /*  9.40:1 sobre fondo */
-  --color-descanso-hover:   #BAD0F1; /* 10.64:1 con texto oscuro encima */
-  --color-descanso-pulsado: #95ACD1; /*  7.24:1 con texto oscuro encima */
+  /* Modo descanso: azul porcelana (la taza de té) */
+  --color-descanso:         #A8C6DE; /*  9.09:1 sobre fondo */
+  --color-descanso-hover:   #B9D1E5; /* 10.26:1 con texto oscuro encima */
+  --color-descanso-pulsado: #94AEC3; /*  7.02:1 con texto oscuro encima */
 
-  /* Foco de teclado: amarillo crema, distinto de los dos modos para que se vea siempre */
-  --color-foco:             #F5E6A8; /* 13.33:1 sobre fondo */
+  /* Foco de teclado: crema muy clara, distinta del caramelo y del azul */
+  --color-foco:             #FFF1BF; /* 14.33:1 sobre fondo */
 
   /* Deshabilitado */
   --color-deshabilitado-fondo: var(--color-superficie);
-  --color-deshabilitado-texto: #94928B; /* 4.68:1 sobre superficie */
+  --color-deshabilitado-texto: #A8937F; /* 4.61:1 sobre superficie */
+
+  /* La taza (el reloj va dentro) */
+  --color-porcelana:        #EFE6D8; /* borde de la taza y asa */
+  --color-platillo:         #D9CBB8; /* platillo: un poco más oscuro que la taza */
+  --color-cafe:             #4A2E20; /* el café. Texto crema encima: 10.29:1 */
+  --color-cafe-claro:       #5C3A28; /* centro del café, donde le da la luz */
+  --color-aro-vacio:        rgb(244 233 218 / 0.12); /* parte del aro que aún no se ha llenado */
+  --sombra-taza:            0 1.25rem 2.5rem rgb(0 0 0 / 0.45); /* sombra cálida bajo la taza */
+
+  /* Luz de lámpara: halo cálido en la parte de arriba del fondo.
+     En su punto más fuerte el fondo queda en #453224: el texto sigue en 10.10:1. */
+  --color-lampara:          rgb(232 172 110 / 0.14);
+
+  /* Grano muy fino (como madera o papel), para que el fondo no sea plano.
+     Es una imagen SVG de ruido escrita dentro del propio CSS. */
+  --textura-grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.9 0 0 0 0 0.8 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 
   /* Acento activo: cambia según el modo (ver [data-modo] más abajo).
      Los componentes usan siempre --color-acento, nunca trabajo/descanso directamente. */
@@ -52,14 +68,17 @@
   --color-sobre-acento:   var(--color-fondo); /* texto dentro de un botón de acento */
 
   /* ============================================================
-     2. TIPOGRAFÍA
-     Manrope (Google Fonts), una sola familia. Tiene cifras tabulares (tnum).
+     2. TIPOGRAFÍA (Google Fonts)
+     Young Serif: rótulo de cafetería (título y reloj). Tiene cifras alineadas
+     (lnum) y de ancho fijo (tnum), imprescindibles para el reloj.
+     Nunito: interfaz. Terminaciones redondeadas, se lee bien en tamaños pequeños.
      ============================================================ */
-  --fuente: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fuente-rotulo: "Young Serif", Georgia, "Times New Roman", serif;
+  --fuente:        "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* Escala de 4 tamaños. El reloj es fluido: crece con el ancho de pantalla
-     entre un mínimo y un máximo (clamp). */
-  --texto-reloj:   clamp(4.5rem, 22vw, 9rem); /* 72px → 144px */
+     entre un mínimo y un máximo (clamp), y siempre cabe dentro de la taza. */
+  --texto-reloj:   clamp(3.25rem, 17vw, 5rem); /* 52px → 80px */
   --texto-titulo:  1.5rem;   /* 24px */
   --texto-base:    1rem;     /* 16px */
   --texto-pequeno: 0.875rem; /* 14px */
@@ -67,12 +86,12 @@
   --peso-normal:   400;
   --peso-medio:    500;
   --peso-fuerte:   700;
-  --peso-reloj:    300; /* fino: a tamaño gigante, un trazo ligero se ve sereno */
+  --peso-reloj:    400; /* Young Serif solo tiene un grosor, ya robusto */
 
   --interlineado-reloj: 1;
   --interlineado-texto: 1.5;
 
-  --espaciado-letras-reloj: -0.02em; /* cifras grandes: se juntan un poco */
+  --espaciado-letras-reloj: 0; /* esta fuente ya viene bien espaciada */
 
   /* ============================================================
      3. ESPACIADO (escala de 8)
@@ -87,11 +106,17 @@
   --ancho-maximo: 32rem; /* 512px: el contenido no se estira en escritorio */
   --tactil-minimo: 2.75rem; /* 44px: área mínima de toque */
 
+  /* La taza: tamaño fluido, como el reloj */
+  --taza-tamano:    clamp(14.5rem, 72vw, 21rem); /* 232px → 336px */
+  --taza-borde:     0.625rem; /* 10px: canto de porcelana */
+  --platillo-ancho: 0.875rem; /* 14px: el platillo asoma alrededor de la taza */
+  --aro-grosor:     0.5rem;   /*  8px: aro de crema que marca el progreso */
+
   /* ============================================================
-     4. BORDES Y RADIOS (solo 2 radios)
+     4. BORDES Y RADIOS (solo 2 radios, más el círculo de la taza)
      ============================================================ */
-  --radio-pequeno:  0.5rem; /* 8px: selector de modo y superficies */
-  --radio-completo: 999px;  /* píldora: botones */
+  --radio-pequeno:  0.75rem; /* 12px: selector de modo y superficies */
+  --radio-completo: 999px;   /* píldora: botones */
 
   --borde-grosor:   1px;
   --foco-grosor:    3px;
@@ -103,14 +128,15 @@
   --transicion-rapida: 120ms ease-out; /* hover y pulsado */
   --transicion-modo:   600ms ease-in-out; /* cambio trabajo → descanso: lento, calmado */
 
-  /* Aviso de fin de ciclo: el reloj "late" unas veces, despacio (ver styles.css) */
-  --latido-duracion:     1.6s;
-  --latido-repeticiones: 4;
-  --latido-opacidad:     0.35; /* opacidad en el punto más tenue del latido */
+  /* Aviso de fin de ciclo: sale vapor de la taza unas veces (ver styles.css) */
+  --vapor-duracion:     2.4s;
+  --vapor-repeticiones: 4;
+  --vapor-altura:       6rem;   /* cuánto sube cada voluta: sale por encima del borde de la taza */
+  --vapor-vaiven:       0.375rem; /* cuánto ondula a los lados mientras sube */
 }
 
 /* Cambio de modo: basta con poner data-modo="descanso" en <body>
-   y todos los componentes que usan --color-acento cambian a azul. */
+   y todos los componentes que usan --color-acento cambian a azul porcelana. */
 [data-modo="descanso"] {
   --color-acento:         var(--color-descanso);
   --color-acento-hover:   var(--color-descanso-hover);
@@ -127,7 +153,6 @@
 
 /* ============================================================
    ESTADOS DEL BOTÓN PRINCIPAL: referencia
-   (styles.css los aplicará cuando se escriban los componentes)
 
    Normal:        fondo --color-acento,         texto --color-sobre-acento
    Hover:         fondo --color-acento-hover
@@ -139,15 +164,17 @@
    ============================================================ */
 
 /* ============================================================
-   PALETAS DESCARTADAS (como referencia; no activas)
+   DIRECCIONES ANTERIORES (como referencia; no activas)
+
+   "Grafito y pastel" (la primera versión, minimalista): fondo grafito, rosa y azul pastel,
+   fuente Manrope.
+      --color-fondo: #1E1E1C;  --color-superficie: #292926;  --color-borde: #6F6E68;
+      --color-texto: #F0EEE8;  --color-texto-secundario: #AEACA4;
+      --color-trabajo: #E9A3C0;  --color-descanso: #A9C4EE;  --color-foco: #F5E6A8;
 
    "Tomate de noche": berenjena, trabajo coral, descanso verde hoja
-      --color-fondo: #1C1A24;  --color-superficie: #262331;  --color-borde: #6E6880;
-      --color-texto: #EEEAF2;  --color-texto-secundario: #ABA4B8;
-      --color-trabajo: #FF8F80;  --color-descanso: #8CD3A4;
+      --color-fondo: #1C1A24;  --color-trabajo: #FF8F80;  --color-descanso: #8CD3A4;
 
    "Mar de noche": azul profundo, trabajo ámbar, descanso cian
-      --color-fondo: #12202B;  --color-superficie: #1B2C38;  --color-borde: #5E7484;
-      --color-texto: #E8F0F4;  --color-texto-secundario: #9DB2BF;
-      --color-trabajo: #F4B860;  --color-descanso: #7CCBDD;
+      --color-fondo: #12202B;  --color-trabajo: #F4B860;  --color-descanso: #7CCBDD;
    ============================================================ */

@@ -53,6 +53,7 @@ const elementos = {
   selectorModo: document.getElementById('selector-modo'),
   radiosModo: document.querySelectorAll('input[name="modo"]'),
   reloj: document.getElementById('reloj'),
+  taza: document.getElementById('taza'),
   botonPrincipal: document.getElementById('boton-principal'),
   botonReiniciar: document.getElementById('boton-reiniciar'),
   contador: document.getElementById('contador'),
@@ -123,6 +124,10 @@ function pintarReloj() {
   const prefijo = estado.aviso ? '¡Tiempo! ' : '';
   const titulo = `${prefijo}${texto} · ${NOMBRES_MODO[estado.modo]}`;
 
+  // Parte del ciclo ya transcurrida (0 = recién empezado, 1 = terminado).
+  // El CSS la usa para llenar el aro de crema de la taza.
+  const progreso = (1 - (segundos * 1000) / DURACIONES_MS[estado.modo]).toFixed(4);
+
   // Solo se toca la página si algo ha cambiado (se comprueba 4 veces por segundo).
   if (elementos.reloj.textContent !== texto) {
     elementos.reloj.textContent = texto;
@@ -132,6 +137,11 @@ function pintarReloj() {
   // (p. ej. al cargar la página, el reloj ya dice 25:00 en el HTML).
   if (document.title !== titulo) {
     document.title = titulo;
+  }
+  // También va aparte: con el mismo número, el progreso cambia si cambia el modo
+  // (05:00 es el final del trabajo, pero el principio del descanso).
+  if (elementos.taza.style.getPropertyValue('--progreso') !== progreso) {
+    elementos.taza.style.setProperty('--progreso', progreso);
   }
 }
 

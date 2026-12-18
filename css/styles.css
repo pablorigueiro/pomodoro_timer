@@ -35,7 +35,12 @@ body {
   min-height: 100vh;  /* respaldo para navegadores antiguos */
   min-height: 100dvh; /* "dvh" descuenta las barras del navegador del móvil */
 
+  /* Fondo de madera con luz de lámpara: un halo cálido que cae desde arriba
+     y un grano muy fino encima, para que no se vea plano. */
   background-color: var(--color-fondo);
+  background-image:
+    var(--textura-grano),
+    radial-gradient(ellipse 120% 70% at 50% -10%, var(--color-lampara), transparent 70%);
   color: var(--color-texto);
   font-family: var(--fuente);
   font-size: var(--texto-base);
@@ -81,10 +86,12 @@ input {
   padding: var(--espacio-sm);
 }
 
-/* Discreta: tamaño de título, pero en gris para no competir con el reloj. */
+/* Discreta: tamaño de título y tono secundario para no competir con la taza,
+   pero con la letra de rótulo de cafetería, que le da personalidad. */
 .cabecera__titulo {
+  font-family: var(--fuente-rotulo);
   font-size: var(--texto-titulo);
-  font-weight: var(--peso-fuerte);
+  font-weight: var(--peso-normal); /* Young Serif tiene un solo grosor: pedir otro lo "falsearía" */
   color: var(--color-texto-secundario);
 }
 
@@ -129,7 +136,7 @@ input {
   border-radius: calc(var(--radio-pequeno) / 2);
   color: var(--color-texto-secundario);
   cursor: pointer;
-  /* El fondo cambia despacio al pasar de trabajo a descanso (rosa → azul). */
+  /* El fondo cambia despacio al pasar de trabajo a descanso (caramelo → azul porcelana). */
   transition:
     background-color var(--transicion-modo),
     color var(--transicion-rapida);
@@ -161,17 +168,73 @@ input {
 }
 
 /* ============================================================
-   5. RELOJ
+   5. LA TAZA Y EL RELOJ
+   Una taza vista desde arriba: platillo, borde de porcelana, asa y el café dentro.
+   El reloj flota sobre el café.
    ============================================================ */
 
+.taza {
+  --progreso: 0; /* app.js lo actualiza: 0 = recién empezado, 1 = terminado */
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--taza-tamano);
+  aspect-ratio: 1; /* siempre un círculo perfecto */
+  margin-block: var(--platillo-ancho); /* deja sitio al platillo, que es una sombra */
+
+  border: var(--taza-borde) solid var(--color-porcelana);
+  border-radius: 50%;
+  /* El café: un poco más claro en el centro, donde le da la luz de la lámpara */
+  background: radial-gradient(circle at 50% 40%, var(--color-cafe-claro), var(--color-cafe) 70%);
+  /* Platillo (un aro sólido alrededor) y sombra cálida sobre la mesa */
+  box-shadow:
+    0 0 0 var(--platillo-ancho) var(--color-platillo),
+    var(--sombra-taza);
+}
+
+/* Aro de crema: se llena en el sentido de las agujas del reloj con el tiempo
+   transcurrido, en el color del modo. Así se ve de un vistazo cuánto llevas.
+   conic-gradient pinta "un quesito" y la máscara deja solo el borde. */
+.taza::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--aro-grosor) / 2);
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--color-acento) calc(var(--progreso) * 1turn),
+    var(--color-aro-vacio) 0
+  );
+  /* En una máscara, lo opaco se ve y lo transparente se oculta (el color da igual) */
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--aro-grosor)), black calc(100% - var(--aro-grosor) + 1px));
+          mask: radial-gradient(farthest-side, transparent calc(100% - var(--aro-grosor)), black calc(100% - var(--aro-grosor) + 1px));
+}
+
+/* El asa, a la derecha. Es del mismo color que el borde, así que parece una sola pieza. */
+.taza::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: calc(var(--taza-tamano) * 0.16);
+  height: calc(var(--taza-tamano) * 0.13);
+  translate: 0 -50%;
+  border-radius: 0 var(--radio-completo) var(--radio-completo) 0;
+  background-color: var(--color-porcelana);
+}
+
 .reloj {
+  position: relative; /* por encima del aro */
   display: block;
+  font-family: var(--fuente-rotulo);
   font-size: var(--texto-reloj);
   font-weight: var(--peso-reloj);
   line-height: var(--interlineado-reloj);
   letter-spacing: var(--espaciado-letras-reloj);
-  /* Cifras de ancho fijo: el reloj no "baila" al cambiar los números. */
-  font-variant-numeric: tabular-nums;
+  /* Cifras alineadas y de ancho fijo: esta fuente trae por defecto cifras
+     "de estilo antiguo" (unas suben y otras bajan) y de distinto ancho.
+     Así, todas miden lo mismo y el reloj no "baila" al cambiar los números. */
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--color-texto);
   transition: color var(--transicion-modo);
 }
@@ -185,26 +248,72 @@ input {
   color: var(--color-texto-secundario);
 }
 
-/* Fin de ciclo (aviso visual, por si el sonido está apagado).
+/* ---------- Aviso de fin de ciclo: sale vapor de la taza ----------
    app.js pone data-aviso en <body> al acabar un ciclo y lo quita con la
-   siguiente acción. El reloj toma el color del nuevo modo y "late" despacio
-   unas veces: se nota de reojo sin parpadear de forma agresiva. */
-[data-aviso="fin"] .reloj {
-  color: var(--color-acento);
-  animation: latido var(--latido-duracion) ease-in-out var(--latido-repeticiones);
+   siguiente acción. "Tu café está listo": el reloj toma el color del nuevo
+   modo y suben unas volutas de vapor, despacio, unas cuantas veces. */
+
+.taza__vapor {
+  position: absolute;
+  bottom: 80%; /* nace en el borde de arriba del café y sube por encima de la taza */
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: var(--espacio-sm);
+  pointer-events: none;
 }
 
-@keyframes latido {
-  50% {
-    opacity: var(--latido-opacidad);
+.taza__vapor span {
+  width: calc(var(--espacio-xs) * 1.5);
+  height: var(--espacio-2xl);
+  border-radius: var(--radio-completo);
+  background: linear-gradient(to top, transparent, color-mix(in srgb, var(--color-texto) 60%, transparent), transparent);
+  filter: blur(4px);
+  opacity: 0;
+}
+
+[data-aviso="fin"] .reloj {
+  color: var(--color-acento);
+}
+
+[data-aviso="fin"] .taza__vapor span {
+  animation: vapor var(--vapor-duracion) ease-out var(--vapor-repeticiones);
+}
+
+/* Cada voluta sale un poco después que la anterior */
+[data-aviso="fin"] .taza__vapor span:nth-child(2) {
+  animation-delay: calc(var(--vapor-duracion) / 3);
+}
+
+[data-aviso="fin"] .taza__vapor span:nth-child(3) {
+  animation-delay: calc(var(--vapor-duracion) / 3 * 2);
+}
+
+/* Sube, ondula un poco a los lados y se deshace, como el vapor de verdad. */
+@keyframes vapor {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scaleX(1);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(var(--vapor-vaiven), calc(var(--vapor-altura) * -0.3)) scaleX(1.2);
+  }
+  65% {
+    transform: translate(calc(var(--vapor-vaiven) * -1), calc(var(--vapor-altura) * -0.65)) scaleX(1.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, calc(var(--vapor-altura) * -1)) scaleX(1.8);
   }
 }
 
-/* Con "reducir movimiento" activado no hay latido: queda el cambio de color
-   (y el título de la pestaña), que también son aviso visual. */
+/* Con "reducir movimiento" el vapor no se mueve: se queda quieto y visible
+   mientras dure el aviso. Junto con el color y el título, sigue avisando. */
 @media (prefers-reduced-motion: reduce) {
-  [data-aviso="fin"] .reloj {
+  [data-aviso="fin"] .taza__vapor span {
     animation: none;
+    opacity: 1;
   }
 }
 

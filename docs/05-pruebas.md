@@ -39,7 +39,7 @@ accesibilidad (AccessLint, WCAG 2.2 AA) no encuentra problemas.
 
 ✅ comprobado · 🟡 comprobado en parte (falta la prueba manual indicada) · ⬜ sin probar
 
-Fecha: 17/12/2026 · Navegador: Chrome (macOS)
+Fecha: 17/12/2026, repetidas el 18/12/2026 tras el rediseño "Cafetería" · Navegador: Chrome (macOS)
 
 | Criterio (01-mvp.md) | Cómo se comprobó | Resultado |
 |---|---|---|
@@ -59,7 +59,7 @@ Fecha: 17/12/2026 · Navegador: Chrome (macOS)
 | Teclado (Tab + Enter/Espacio) y foco visible | Puppeteer: orden de Tab, flechas en el selector, Enter y Espacio, anillo de foco de 3 px en cada control, sin anillo al hacer clic con el ratón | 🟡 Falta Safari y Firefox (ver sección 3) |
 | **4. Aviso de fin de ciclo** | | |
 | Suena un aviso corto | Página de pruebas: se crean las dos notas | 🟡 Falta escucharlo |
-| Además hay un cambio visual | Puppeteer + captura: reloj del color del nuevo modo y animación; sin animación con "reducir movimiento" | ✅ |
+| Además hay un cambio visual | Puppeteer + captura: el reloj toma el color del nuevo modo y sale vapor de la taza; con "reducir movimiento" el vapor queda quieto | ✅ |
 | El título de la pestaña muestra el tiempo | Página de pruebas (`24:00 · Trabajo`, `¡Tiempo! 05:00 · Descanso`) | ✅ |
 | **5. Contador de sesión** | | |
 | Empieza en 0 | Página de pruebas | ✅ |
@@ -67,7 +67,7 @@ Fecha: 17/12/2026 · Navegador: Chrome (macOS)
 | **6. Responsive** | | |
 | Sin scroll horizontal a 360 px y 1280 px | Puppeteer (también a 320 px) | ✅ |
 | Áreas táctiles ≥ 44 × 44 px | Puppeteer: todos los botones y opciones miden 44 px de alto o más | ✅ |
-| Reloj legible a un brazo de distancia | Tamaño medido: 72 px (320), 79 px (360), 144 px (1280) | 🟡 Confirmar en un móvil real |
+| Reloj legible a un brazo de distancia | Tamaño medido: 54 px (320), 61 px (360), 80 px (1280), dentro de una taza de 232–336 px | 🟡 Confirmar en un móvil real |
 | **General** | | |
 | Funciona en Chrome, Firefox y Safari | Chrome ✅ | ⬜ Firefox y Safari |
 | Sin errores en la consola | Puppeteer: consola vacía en local y en la web publicada, tras arreglar el favicon (ver sección 4) | ✅ |
@@ -115,6 +115,7 @@ valor antes de hacer commit.**
 | Fallo | Causa | Arreglo |
 |---|---|---|
 | Error 404 en la consola (local y publicada) | La página no tenía icono, y el navegador lo buscaba por su cuenta en `/favicon.ico` | Icono propio en `assets/icons/favicon.svg`, enlazado en el `<head>` |
+| El icono de la pestaña no se veía | Su comentario incluía nombres de variables con `--`, que no se permiten dentro de un comentario XML: el SVG quedaba inválido sin dar ningún error | Comentario reescrito sin `--` y SVG comprobado con `xmllint` |
 
 ## 5. Limitaciones conocidas (aceptadas para el MVP)
 
