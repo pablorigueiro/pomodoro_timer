@@ -118,22 +118,25 @@ async function pruebas() {
   comprobar('el reloj muestra 25:00', reloj(), '25:00');
   comprobar('el modo es Trabajo', modoApp(), 'trabajo');
   comprobar('el radio marcado es Trabajo', $('input[name="modo"]:checked').value, 'trabajo');
-  comprobar('el botón principal dice Iniciar', $('#boton-principal').textContent, 'Iniciar');
+  comprobar('las etiquetas de modo están en inglés', [...d.querySelectorAll('.selector-modo label')].map((l) => l.textContent), ['Focus', 'Break']);
+  comprobar('la página está en inglés (lang="en")', d.documentElement.lang, 'en');
+  comprobar('Reset y el contador en inglés', [$('#boton-reiniciar').textContent, $('.contador').textContent], ['Reset', 'Pomodoros brewed today: 0']);
+  comprobar('el botón principal dice Start', $('#boton-principal').textContent, 'Start');
   comprobar('Reiniciar está deshabilitado', $('#boton-reiniciar').disabled, true);
-  comprobar('el título de la pestaña es "25:00 · Trabajo"', d.title, '25:00 · Trabajo');
+  comprobar('el título de la pestaña es "25:00 · Focus"', d.title, '25:00 · Focus');
   comprobar('el contador empieza en 0', contador(), '0');
 
   grupo('1. Cuenta atrás');
   pulsarPrincipal();
   await esperar(300);
   comprobar('estado corriendo', estadoApp(), 'corriendo');
-  comprobar('el botón dice Pausar', $('#boton-principal').textContent, 'Pausar');
+  comprobar('el botón dice Pause', $('#boton-principal').textContent, 'Pause');
   comprobar('el selector de modo se bloquea', $('#selector-modo').disabled, true);
   comprobar('Reiniciar se habilita', $('#boton-reiniciar').disabled, false);
   await avanzar(60000);
   comprobar('tras 1 minuto muestra 24:00', reloj(), '24:00');
   comprobar('el datetime de <time> es PT24M0S', $('#reloj').getAttribute('datetime'), 'PT24M0S');
-  comprobar('el título se actualiza', d.title, '24:00 · Trabajo');
+  comprobar('el título se actualiza', d.title, '24:00 · Focus');
   await avanzar(1000);
   comprobar('un segundo después muestra 23:59 (formato MM:SS)', reloj(), '23:59');
 
@@ -141,7 +144,7 @@ async function pruebas() {
   pulsarPrincipal();
   await esperar(50);
   comprobar('estado pausado', estadoApp(), 'pausado');
-  comprobar('el botón dice Continuar', $('#boton-principal').textContent, 'Continuar');
+  comprobar('el botón dice Resume', $('#boton-principal').textContent, 'Resume');
   await avanzar(10 * 60000);
   comprobar('en pausa el tiempo no corre', reloj(), '23:59');
   pulsarPrincipal();
@@ -175,9 +178,9 @@ async function pruebas() {
   comprobar('el contador sube a 1', contador(), '1');
   comprobar('suenan dos notas que suben', w.__notas, [659, 988]);
   comprobar('aviso visual activo (data-aviso)', aviso(), 'fin');
-  comprobar('el título avisa', d.title, '¡Tiempo! 05:00 · Descanso');
+  comprobar('el título avisa', d.title, "Time's up! 05:00 · Break");
   comprobar('se anuncia para lectores de pantalla',
-    $('#anuncio').textContent.startsWith('Fin del bloque de trabajo. Llevas 1 pomodoro.'), true);
+    $('#anuncio').textContent, "Focus session done. You've brewed 1 pomodoro. Break time, 5 minutes. Press Start when you're ready.");
   await avanzar(60000);
   comprobar('el aviso sigue hasta la siguiente acción', aviso(), 'fin');
 
@@ -186,14 +189,14 @@ async function pruebas() {
   pulsarPrincipal();
   await esperar(50);
   comprobar('al iniciar se quita el aviso', aviso(), null);
-  comprobar('el título ya no avisa', d.title.startsWith('¡Tiempo!'), false);
+  comprobar('el título ya no avisa', d.title.startsWith("Time's up!"), false);
   await avanzar(5 * 60000);
   comprobar('vuelve a modo Trabajo', modoApp(), 'trabajo');
   comprobar('muestra 25:00', reloj(), '25:00');
   comprobar('terminar un descanso no suma', contador(), '1');
   comprobar('suenan dos notas que bajan', w.__notas, [988, 659]);
   comprobar('se anuncia el fin del descanso',
-    $('#anuncio').textContent.startsWith('Fin del descanso.'), true);
+    $('#anuncio').textContent, "Break's over. Focus time, 25 minutes. Press Start when you're ready.");
 
   grupo('5. El contador solo suma trabajos completos');
   elegirModo('descanso');
@@ -204,7 +207,7 @@ async function pruebas() {
   pulsarPrincipal();
   await avanzar(25 * 60000);
   comprobar('segundo pomodoro: contador a 2', contador(), '2');
-  comprobar('el anuncio usa plural', $('#anuncio').textContent.includes('Llevas 2 pomodoros.'), true);
+  comprobar('el anuncio usa plural', $('#anuncio').textContent.includes("You've brewed 2 pomodoros."), true);
 
   grupo('Casos límite');
   await cargarApp();
@@ -233,22 +236,22 @@ async function pruebas() {
   comprobar('a mitad de escena el reloj de la taza ya contó hasta 25:00', $('#intro-reloj').textContent, '25:00');
   await esperar(3000);
   comprobar('al final la taza está en descanso, 05:00', [$('#intro-taza').dataset.modo, $('#intro-reloj').textContent], ['descanso', '05:00']);
-  comprobar('al final se ve el botón Empezar', w.getComputedStyle($('#intro-empezar')).visibility, 'visible');
+  comprobar("al final se ve el botón Let's brew", w.getComputedStyle($('#intro-empezar')).visibility, 'visible');
   $('#intro-empezar').click();
   await esperar(900);
-  comprobar('Empezar cierra la introducción', dialogo().open, false);
+  comprobar("Let's brew cierra la introducción", dialogo().open, false);
   comprobar('se recuerda que ya se vio', localStorage.getItem(CLAVE_INTRO), 'si');
-  comprobar('el foco pasa a Iniciar', d.activeElement.id, 'boton-principal');
+  comprobar('el foco pasa a Start', d.activeElement.id, 'boton-principal');
 
   await cargarApp({ conIntro: false });
   comprobar('en la siguiente visita no se abre', $('#intro').open, false);
   $('#boton-intro').click();
   await esperar(50);
-  comprobar('"Cómo funciona" la vuelve a abrir', $('#intro').open, true);
+  comprobar('"How it works" la vuelve a abrir', $('#intro').open, true);
   $('#intro-saltar').click();
   await esperar(900);
-  comprobar('"Saltar" la cierra', $('#intro').open, false);
-  comprobar('la app sigue intacta (25:00, Trabajo, contador 0)', [reloj(), modoApp(), contador()], ['25:00', 'trabajo', '0']);
+  comprobar('"Skip" la cierra', $('#intro').open, false);
+  comprobar('la app sigue intacta (25:00, Focus, contador 0)', [reloj(), modoApp(), contador()], ['25:00', 'trabajo', '0']);
 }
 
 // ------------------------------------------------------------

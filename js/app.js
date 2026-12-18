@@ -21,16 +21,17 @@ const DURACIONES_MS = {
   descanso: 5 * 60 * 1000,
 };
 
+// Nombres visibles de cada modo (la interfaz está en inglés).
 const NOMBRES_MODO = {
-  trabajo: 'Trabajo',
-  descanso: 'Descanso',
+  trabajo: 'Focus',
+  descanso: 'Break',
 };
 
 // Texto del botón principal en cada estado (tabla de estados de los wireframes).
 const TEXTO_BOTON_PRINCIPAL = {
-  inicial: 'Iniciar',
-  corriendo: 'Pausar',
-  pausado: 'Continuar',
+  inicial: 'Start',
+  corriendo: 'Pause',
+  pausado: 'Resume',
 };
 
 // Cada cuánto se comprueba el reloj. Menos de 1 s para que el número cambie
@@ -121,7 +122,7 @@ function pintarReloj() {
   const texto = formatearMMSS(segundos);
 
   // Con el aviso activo, el título avisa también desde otras pestañas.
-  const prefijo = estado.aviso ? '¡Tiempo! ' : '';
+  const prefijo = estado.aviso ? "Time's up! " : '';
   const titulo = `${prefijo}${texto} · ${NOMBRES_MODO[estado.modo]}`;
 
   // Parte del ciclo ya transcurrida (0 = recién empezado, 1 = terminado).
@@ -283,17 +284,23 @@ function terminarCiclo() {
   estado.aviso = true;
   pintar();
   sonarAviso(modoTerminado);
+  const minutosSiguiente = Math.round(DURACIONES_MS[modoSiguiente] / 60000);
   anunciar(
     modoTerminado === 'trabajo'
-      ? `Fin del bloque de trabajo. Llevas ${textoPomodoros(estado.completados)}. ` +
-        'Modo descanso, 5 minutos. Pulsa Iniciar cuando quieras.'
-      : 'Fin del descanso. Modo trabajo, 25 minutos. Pulsa Iniciar cuando quieras.'
+      ? `Focus session done. You've brewed ${textoPomodoros(estado.completados)}. ` +
+        `Break time, ${textoMinutos(minutosSiguiente)}. Press Start when you're ready.`
+      : `Break's over. Focus time, ${textoMinutos(minutosSiguiente)}. Press Start when you're ready.`
   );
 }
 
 // 1 → "1 pomodoro", 2 → "2 pomodoros"
 function textoPomodoros(n) {
   return `${n} ${n === 1 ? 'pomodoro' : 'pomodoros'}`;
+}
+
+// 1 → "1 minute", 5 → "5 minutes"
+function textoMinutos(n) {
+  return `${n} ${n === 1 ? 'minute' : 'minutes'}`;
 }
 
 // ============================================================
@@ -443,7 +450,7 @@ function abrirIntro({ primeraVez = false } = {}) {
   limpiarIntro();
   prepararTazaIntro('trabajo');
   intro.dialogo.showModal();
-  // El navegador enfocaría "Saltar" (el primer botón). Empezamos en el propio dialog.
+  // El navegador enfocaría "Skip" (el primer botón). Empezamos en el propio dialog.
   intro.dialogo.focus();
 
   const r = ritmoIntroMs();
@@ -480,7 +487,7 @@ function limpiarIntro() {
   }
 }
 
-// Saltar, Empezar y Esc hacen lo mismo: la escena se desvanece y la app se construye.
+// Skip, Let's brew y Esc hacen lo mismo: la escena se desvanece y la app se construye.
 function cerrarIntro() {
   if (!intro.dialogo.open || intro.cerrando) return;
   intro.cerrando = true;
@@ -496,8 +503,8 @@ function cerrarIntro() {
 
 // Entrada en cascada de la app (ver sección 9 de styles.css).
 function construirApp(r) {
-  // La primera vez, el foco va directo a Iniciar: se puede empezar pulsando Enter.
-  // Si se abrió con "Cómo funciona", el navegador devuelve el foco a ese botón.
+  // La primera vez, el foco va directo a Start: se puede empezar pulsando Enter.
+  // Si se abrió con "How it works", el navegador devuelve el foco a ese botón.
   if (intro.primeraVez) {
     elementos.botonPrincipal.focus();
   }
