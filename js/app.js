@@ -29,6 +29,10 @@ const CLAVE_DURACIONES = 'pomodoro:duraciones';
 // valores por defecto) y cambia cuando se elige otra duración.
 const DURACIONES_MS = leerDuracionesGuardadas();
 
+// Tareas del día: se guardan en el navegador con su estado y sus pomodoros.
+const CLAVE_TAREAS = 'pomodoro:tareas';
+const MAXIMO_GRANOS = 8; // a partir de aquí, los granos se resumen con "+3"
+
 // Nombres visibles de cada modo (la interfaz está en inglés).
 const NOMBRES_MODO = {
   trabajo: 'Focus',
@@ -78,6 +82,14 @@ const elementos = {
   anuncio: document.getElementById('anuncio'),
   ajustes: document.getElementById('ajustes'),
   notaAjustes: document.getElementById('ajustes-nota'),
+  preparando: document.getElementById('preparando'),
+  preparandoTarea: document.getElementById('preparando-tarea'),
+  formularioTarea: document.getElementById('formulario-tarea'),
+  campoTarea: document.getElementById('nueva-tarea'),
+  errorTarea: document.getElementById('nueva-tarea-error'),
+  listaTareas: document.getElementById('lista-tareas'),
+  tareasVacio: document.getElementById('tareas-vacio'),
+  tareasResumen: document.getElementById('tareas-resumen'),
 };
 
 // Controles de duración de cada modo: radios, caja "Custom", campo y mensaje de error.
@@ -104,6 +116,7 @@ const estado = {
   idFin: null,                           // id del setTimeout que salta justo al acabar
   completados: 0,                        // pomodoros de trabajo terminados en esta sesión
   aviso: false,                          // true desde que acaba un ciclo hasta la siguiente acción
+  ...leerTareasGuardadas(),              // tareas: [{ id, texto, hecha, pomodoros }], tareaActual: id o null
 };
 
 // ============================================================
@@ -335,8 +348,17 @@ function terminarCiclo() {
 
   // Solo suma un bloque de trabajo que llega a 00:00. Reiniciar, cambiar de modo
   // a mano o terminar un descanso no pasan por aquí con modo 'trabajo'.
+  // El pomodoro también se apunta a la tarea en la que se estaba trabajando.
+  let mensajeTarea = '';
   if (modoTerminado === 'trabajo') {
     estado.completados += 1;
+    const actual = tareaActual();
+    if (actual) {
+      actual.pomodoros += 1;
+      guardarTareas();
+      pintarTareas();
+      mensajeTarea = ` ${actual.texto} now has ${textoPomodoros(actual.pomodoros)}.`;
+    }
   }
 
   // Cambia de modo, pero NO arranca solo: espera a que la persona pulse Iniciar
@@ -351,7 +373,7 @@ function terminarCiclo() {
   const minutosSiguiente = minutosDe(modoSiguiente);
   anunciar(
     modoTerminado === 'trabajo'
-      ? `Focus session done. You've brewed ${textoPomodoros(estado.completados)}. ` +
+      ? `Focus session done. You've brewed ${textoPomodoros(estado.completados)}.${mensajeTarea} ` +
         `Break time, ${textoMinutos(minutosSiguiente)}. Press Start when you're ready.`
       : `Break's over. Focus time, ${textoMinutos(minutosSiguiente)}. Press Start when you're ready.`
   );
@@ -449,6 +471,259 @@ function marcarError(modo, hayError) {
   const { min, max } = LIMITES_MINUTOS[modo];
   campo.setAttribute('aria-invalid', String(hayError));
   error.textContent = hayError ? `Enter a whole number from ${min} to ${max}.` : '';
+}
+
+// ============================================================
+// 6 C. TAREAS
+// Los datos viven en estado.tareas. Siempre se cumple que las pendientes van
+// antes que las hechas, así que el orden del array es el orden de la lista.
+// Cada fila se crea una vez y se actualiza: no se rehace toda la lista con cada
+// cambio, para que el foco del teclado no se pierda y las animaciones funcionen.
+// ============================================================
+
+const nodosTarea = new Map(); // id de la tarea → su <li>
+let siguienteId = 0;
+
+function leerTareasGuardadas() {
+  const vacio = { tareas: [], tareaActual: null };
+  let datos = null;
+  try {
+    datos = JSON.parse(localStorage.getItem(CLAVE_TAREAS));
+  } catch {
+    return vacio;
+  }
+  if (!datos || !Array.isArray(datos.tareas)) return vacio;
+
+  // Solo se aceptan tareas bien formadas (lo guardado podría estar roto o ser viejo).
+  const tareas = datos.tareas
+    .filter((t) => t && typeof t.id === 'string' && typeof t.texto === 'string' && t.texto.trim() !== '')
+    .map((t) => ({
+      id: t.id,
+      texto: t.texto.trim(),
+      hecha: t.hecha === true,
+      pomodoros: Number.isInteger(t.pomodoros) && t.pomodoros > 0 ? t.pomodoros : 0,
+    }));
+  tareas.sort((a, b) => Number(a.hecha) - Number(b.hecha)); // pendientes primero (sort es estable)
+  const actual = tareas.find((t) => t.id === datos.actual && !t.hecha);
+  return { tareas, tareaActual: actual ? actual.id : null };
+}
+
+function guardarTareas() {
+  try {
+    localStorage.setItem(CLAVE_TAREAS, JSON.stringify({ tareas: estado.tareas, actual: estado.tareaActual }));
+  } catch {
+    // Sin localStorage, las tareas valen para esta visita. No pasa nada.
+  }
+}
+
+function buscarTarea(id) {
+  return estado.tareas.find((tarea) => tarea.id === id);
+}
+
+function tareaActual() {
+  return estado.tareaActual ? buscarTarea(estado.tareaActual) : null;
+}
+
+// Mueve una tarea al final de las pendientes o al final de todo (si está hecha).
+function recolocarTarea(tarea) {
+  estado.tareas.splice(estado.tareas.indexOf(tarea), 1);
+  const pendientes = estado.tareas.filter((t) => !t.hecha).length;
+  estado.tareas.splice(tarea.hecha ? estado.tareas.length : pendientes, 0, tarea);
+}
+
+// Cuánto dura la transición de un elemento (0 con "reducir movimiento").
+function duracionTransicionMs(elemento) {
+  const duraciones = getComputedStyle(elemento).transitionDuration.split(',').map((v) => parseFloat(v) * 1000);
+  return Math.max(0, ...duraciones);
+}
+
+// ---------- Acciones ----------
+
+function anadirTarea(evento) {
+  evento.preventDefault(); // el formulario no debe recargar la página
+  const texto = elementos.campoTarea.value.trim();
+  if (texto === '') {
+    elementos.campoTarea.setAttribute('aria-invalid', 'true');
+    elementos.errorTarea.textContent = 'Write a task before adding it.';
+    elementos.campoTarea.focus();
+    return;
+  }
+  elementos.campoTarea.removeAttribute('aria-invalid');
+  elementos.errorTarea.textContent = '';
+
+  const tarea = { id: `t${Date.now().toString(36)}${siguienteId++}`, texto, hecha: false, pomodoros: 0 };
+  estado.tareas.push(tarea);
+  recolocarTarea(tarea); // al final de las pendientes, antes de las hechas
+  guardarTareas();
+  pintarTareas();
+  anunciar(`Task added: ${texto}.`);
+
+  // El campo se vacía y conserva el foco: se pueden añadir varias seguidas.
+  elementos.campoTarea.value = '';
+}
+
+function alternarHecha(id, hecha) {
+  const tarea = buscarTarea(id);
+  if (!tarea) return;
+  tarea.hecha = hecha;
+  if (hecha && estado.tareaActual === id) estado.tareaActual = null;
+  recolocarTarea(tarea);
+  guardarTareas();
+  // Primero se ve el tachado; cuando acaba, la fila se va a su nuevo sitio.
+  pintarTareas({ retrasarOrden: true });
+  anunciar(hecha ? `Done: ${tarea.texto}. Moved to the end of the list.` : `${tarea.texto} is back on the list.`);
+}
+
+function alternarActual(id) {
+  const tarea = buscarTarea(id);
+  if (!tarea || tarea.hecha) return;
+  estado.tareaActual = estado.tareaActual === id ? null : id;
+  guardarTareas();
+  pintarTareas();
+  anunciar(estado.tareaActual ? `Now brewing: ${tarea.texto}.` : 'No current task.');
+}
+
+function borrarTarea(id) {
+  const tarea = buscarTarea(id);
+  if (!tarea) return;
+  const li = nodosTarea.get(id);
+
+  // El foco no se puede quedar en una fila que desaparece: pasa a la siguiente
+  // tarea, o a la anterior, o al campo de añadir si era la última.
+  const indice = estado.tareas.indexOf(tarea);
+  const vecina = estado.tareas[indice + 1] ?? estado.tareas[indice - 1];
+  estado.tareas.splice(indice, 1);
+  if (estado.tareaActual === id) estado.tareaActual = null;
+  guardarTareas();
+
+  nodosTarea.delete(id);
+  li.classList.add('tarea--saliendo');
+  setTimeout(() => li.remove(), duracionTransicionMs(li));
+  pintarTareas();
+  if (vecina) {
+    nodosTarea.get(vecina.id).querySelector('.tarea__check').focus();
+  } else {
+    elementos.campoTarea.focus();
+  }
+  anunciar(`Task deleted: ${tarea.texto}.`);
+}
+
+// ---------- Pintar ----------
+
+// Crea la fila de una tarea (una sola vez). Los textos se ponen con textContent,
+// nunca como HTML: así un nombre con "<" se muestra tal cual.
+function crearNodoTarea(tarea) {
+  const li = document.createElement('li');
+  li.className = 'tarea tarea--entrando';
+  li.dataset.id = tarea.id;
+  li.innerHTML = `
+    <div class="tarea__contenido">
+      <input type="checkbox" class="tarea__check">
+      <label class="tarea__nombre"><span class="tarea__texto"></span></label>
+      <div class="tarea__acciones">
+        <span class="tarea__pomodoros">
+          <span class="tarea__granos" aria-hidden="true"></span>
+          <span class="solo-lector tarea__pomodoros-texto"></span>
+        </span>
+        <button type="button" class="boton-mini tarea__actual" aria-pressed="false">Set as current</button>
+        <button type="button" class="tarea__borrar"><span class="tarea__borrar-icono" aria-hidden="true"></span></button>
+      </div>
+    </div>`;
+  const idCampo = `tarea-${tarea.id}`;
+  li.querySelector('.tarea__check').id = idCampo;
+  li.querySelector('.tarea__nombre').htmlFor = idCampo;
+  li.querySelector('.tarea__texto').textContent = tarea.texto;
+  li.querySelector('.tarea__borrar').setAttribute('aria-label', `Delete task: ${tarea.texto}`);
+
+  // Entra con un fundido y creciendo de alto: se quita la clase en el siguiente
+  // fotograma, cuando el navegador ya la ha pintado "cerrada".
+  requestAnimationFrame(() => requestAnimationFrame(() => li.classList.remove('tarea--entrando')));
+  return li;
+}
+
+function actualizarNodoTarea(li, tarea) {
+  const esActual = estado.tareaActual === tarea.id;
+  li.classList.toggle('tarea--hecha', tarea.hecha);
+  li.classList.toggle('tarea--actual', esActual);
+  li.querySelector('.tarea__check').checked = tarea.hecha;
+
+  const botonActual = li.querySelector('.tarea__actual');
+  botonActual.setAttribute('aria-pressed', String(esActual));
+  botonActual.hidden = tarea.hecha; // una tarea hecha no puede ser la actual
+
+  // Pomodoros: granos para la vista y el número en texto para los lectores de pantalla.
+  const granos = li.querySelector('.tarea__granos');
+  const visibles = Math.min(tarea.pomodoros, MAXIMO_GRANOS);
+  if (granos.childElementCount !== visibles || granos.dataset.total !== String(tarea.pomodoros)) {
+    granos.replaceChildren(
+      ...Array.from({ length: visibles }, () => {
+        const grano = document.createElement('span');
+        grano.className = 'grano grano--trabajo';
+        return grano;
+      })
+    );
+    if (tarea.pomodoros > MAXIMO_GRANOS) {
+      granos.append(`+${tarea.pomodoros - MAXIMO_GRANOS}`);
+    }
+    granos.dataset.total = tarea.pomodoros;
+  }
+  li.querySelector('.tarea__pomodoros-texto').textContent = textoPomodoros(tarea.pomodoros);
+}
+
+// Coloca las filas en el orden de estado.tareas. Solo mueve las que no están en
+// su sitio, y devuelve el foco si estaba dentro de una fila movida.
+function ordenarNodosTarea() {
+  const lista = elementos.listaTareas;
+  const activo = document.activeElement;
+  // Las filas que se están borrando siguen en la página un momento: se saltan.
+  const siguienteViva = (nodo) => {
+    while (nodo && nodo.classList.contains('tarea--saliendo')) nodo = nodo.nextElementSibling;
+    return nodo;
+  };
+  let esperada = siguienteViva(lista.firstElementChild);
+  estado.tareas.forEach((tarea) => {
+    const li = nodosTarea.get(tarea.id);
+    if (li !== esperada) {
+      lista.insertBefore(li, esperada);
+    } else {
+      esperada = siguienteViva(esperada.nextElementSibling);
+    }
+  });
+  if (activo && activo !== document.activeElement && document.contains(activo)) {
+    activo.focus();
+  }
+}
+
+function pintarTareas({ retrasarOrden = false } = {}) {
+  estado.tareas.forEach((tarea) => {
+    let li = nodosTarea.get(tarea.id);
+    if (!li) {
+      li = crearNodoTarea(tarea);
+      nodosTarea.set(tarea.id, li);
+      elementos.listaTareas.append(li);
+    }
+    actualizarNodoTarea(li, tarea);
+  });
+
+  if (retrasarOrden) {
+    const primera = nodosTarea.values().next().value;
+    setTimeout(ordenarNodosTarea, primera ? duracionTransicionMs(primera.querySelector('.tarea__texto')) : 0);
+  } else {
+    ordenarNodosTarea();
+  }
+
+  // Resumen ("3 of 5 done · 7 pomodoros") o estado vacío.
+  const total = estado.tareas.length;
+  const hechas = estado.tareas.filter((t) => t.hecha).length;
+  const pomodoros = estado.tareas.reduce((suma, t) => suma + t.pomodoros, 0);
+  elementos.tareasVacio.hidden = total > 0;
+  elementos.tareasResumen.hidden = total === 0;
+  elementos.tareasResumen.textContent = `${hechas} of ${total} done · ${textoPomodoros(pomodoros)}`;
+
+  // "Now brewing" bajo el reloj.
+  const actual = tareaActual();
+  elementos.preparando.hidden = !actual;
+  elementos.preparandoTarea.textContent = actual ? actual.texto : '';
 }
 
 // ============================================================
@@ -690,6 +965,27 @@ elementos.botonPrincipal.addEventListener('click', () => {
 
 elementos.botonReiniciar.addEventListener('click', reiniciar);
 
+// Tareas. Un solo oyente en la lista sirve para todas las filas, también las nuevas.
+elementos.formularioTarea.addEventListener('submit', anadirTarea);
+elementos.campoTarea.addEventListener('input', () => {
+  if (elementos.campoTarea.value.trim() !== '') {
+    elementos.campoTarea.removeAttribute('aria-invalid');
+    elementos.errorTarea.textContent = '';
+  }
+});
+elementos.listaTareas.addEventListener('change', (evento) => {
+  if (evento.target.matches('.tarea__check')) {
+    alternarHecha(evento.target.closest('.tarea').dataset.id, evento.target.checked);
+  }
+});
+elementos.listaTareas.addEventListener('click', (evento) => {
+  const boton = evento.target.closest('button');
+  if (!boton) return;
+  const id = boton.closest('.tarea').dataset.id;
+  if (boton.matches('.tarea__actual')) alternarActual(id);
+  if (boton.matches('.tarea__borrar')) borrarTarea(id);
+});
+
 // Ajustes de duración.
 Object.entries(controlesDuracion).forEach(([modo, { radios, caja, campo }]) => {
   radios.forEach((radio) => {
@@ -756,6 +1052,7 @@ intro.dialogo.addEventListener('close', () => {
 
 // Pone la pantalla de acuerdo con el estado inicial (título de la pestaña incluido).
 pintarAjustes();
+pintarTareas();
 pintar();
 
 // La primera vez que se abre la página, se presenta la app.

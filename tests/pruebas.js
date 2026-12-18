@@ -342,6 +342,95 @@ async function pruebas() {
   localStorage.setItem('pomodoro:duraciones', '{"trabajo": 500, "descanso"');
   await cargarApp({ conservarDatos: true });
   comprobar('si lo guardado está roto, vuelve a 25 y 5', [reloj(), marcada('trabajo'), marcada('descanso')], ['25:00', '25', '5']);
+
+  grupo('Tareas');
+  await cargarApp();
+  const filas = () => [...d.querySelectorAll('#lista-tareas .tarea:not(.tarea--saliendo)')];
+  const nombres = () => filas().map((li) => li.querySelector('.tarea__texto').textContent);
+  const fila = (texto) => filas().find((li) => li.querySelector('.tarea__texto').textContent === texto);
+  const pulsado = (texto) => fila(texto).querySelector('.tarea__actual').getAttribute('aria-pressed');
+  const pomodorosDe = (texto) => fila(texto).querySelector('.tarea__pomodoros-texto').textContent;
+  // requestSubmit() envía el formulario igual que pulsar "Add" o Enter en el campo.
+  const anadir = (texto) => {
+    $('#nueva-tarea').value = texto;
+    $('#formulario-tarea').requestSubmit();
+  };
+
+  comprobar('sin tareas se ve el estado vacío', [$('#tareas-vacio').hidden, $('#tareas-vacio').textContent, $('#tareas-resumen').hidden],
+    [false, 'Nothing on the menu yet. Add your first task.', true]);
+  comprobar('el campo tiene su etiqueta', $('label[for="nueva-tarea"]').textContent, 'What do you want to finish?');
+  anadir('   ');
+  comprobar('no se añaden tareas vacías: error accesible', [filas().length, $('#nueva-tarea').getAttribute('aria-invalid'), $('#nueva-tarea-error').textContent],
+    [0, 'true', 'Write a task before adding it.']);
+  anadir('Read chapter 3');
+  comprobar('añadir una tarea vacía el campo y quita el error', [nombres(), $('#nueva-tarea').value, $('#nueva-tarea').getAttribute('aria-invalid')], [['Read chapter 3'], '', null]);
+  comprobar('se anuncia en la región viva', $('#anuncio').textContent, 'Task added: Read chapter 3.');
+  comprobar('el estado vacío se oculta y aparece el resumen', [$('#tareas-vacio').hidden, $('#tareas-resumen').hidden, $('#tareas-resumen').textContent],
+    [true, false, '0 of 1 done · 0 pomodoros']);
+  anadir('Finish slides');
+  anadir('<b>Email</b> Ana');
+  comprobar('las tareas se añaden en orden', nombres(), ['Read chapter 3', 'Finish slides', '<b>Email</b> Ana']);
+  comprobar('los nombres se muestran como texto, no como HTML', fila('<b>Email</b> Ana').querySelector('b'), null);
+  const leer = fila('Read chapter 3');
+  comprobar('cada fila: casilla con etiqueta, botón actual, borrar con nombre y pomodoros en texto', [
+    leer.querySelector('.tarea__check').labels[0].textContent,
+    leer.querySelector('.tarea__actual').textContent,
+    pulsado('Read chapter 3'),
+    leer.querySelector('.tarea__borrar').getAttribute('aria-label'),
+    pomodorosDe('Read chapter 3'),
+  ], ['Read chapter 3', 'Set as current', 'false', 'Delete task: Read chapter 3', '0 pomodoros']);
+
+  leer.querySelector('.tarea__actual').click();
+  comprobar('"Set as current" la marca y aparece "Now brewing"', [pulsado('Read chapter 3'), $('#preparando').hidden, $('#preparando').textContent],
+    ['true', false, 'Now brewing: Read chapter 3']);
+  fila('Finish slides').querySelector('.tarea__actual').click();
+  comprobar('solo hay una actual a la vez', [pulsado('Read chapter 3'), pulsado('Finish slides'), $('#preparando-tarea').textContent], ['false', 'true', 'Finish slides']);
+  fila('Finish slides').querySelector('.tarea__actual').click();
+  comprobar('pulsarla otra vez la desmarca', [pulsado('Finish slides'), $('#preparando').hidden, $('#anuncio').textContent], ['false', true, 'No current task.']);
+  leer.querySelector('.tarea__actual').click();
+
+  pulsarPrincipal();
+  await avanzar(25 * 60 * 1000);
+  comprobar('terminar Focus suma un pomodoro a la tarea actual (y un grano)', [pomodorosDe('Read chapter 3'), leer.querySelectorAll('.grano').length], ['1 pomodoro', 1]);
+  comprobar('el aviso lo menciona', $('#anuncio').textContent,
+    "Focus session done. You've brewed 1 pomodoro. Read chapter 3 now has 1 pomodoro. Break time, 5 minutes. Press Start when you're ready.");
+  pulsarPrincipal();
+  await avanzar(5 * 60 * 1000);
+  comprobar('terminar Break no suma', pomodorosDe('Read chapter 3'), '1 pomodoro');
+  pulsarPrincipal();
+  await avanzar(25 * 60 * 1000);
+  comprobar('el resumen cuenta hechas y pomodoros', $('#tareas-resumen').textContent, '0 of 3 done · 2 pomodoros');
+
+  leer.querySelector('.tarea__check').click();
+  comprobar('completar: se tacha, deja de ser la actual y se anuncia', [
+    leer.classList.contains('tarea--hecha'), $('#preparando').hidden, leer.querySelector('.tarea__actual').hidden, $('#anuncio').textContent,
+  ], [true, true, true, 'Done: Read chapter 3. Moved to the end of the list.']);
+  await esperar(800);
+  comprobar('...y pasa al final de la lista', nombres(), ['Finish slides', '<b>Email</b> Ana', 'Read chapter 3']);
+  comprobar('el resumen lo cuenta', $('#tareas-resumen').textContent, '1 of 3 done · 2 pomodoros');
+  anadir('Plan week');
+  comprobar('las nuevas van antes de las hechas', nombres(), ['Finish slides', '<b>Email</b> Ana', 'Plan week', 'Read chapter 3']);
+  fila('Finish slides').querySelector('.tarea__check').click();
+  await esperar(800);
+  leer.querySelector('.tarea__check').click();
+  await esperar(800);
+  comprobar('desmarcar una tarea la devuelve con las pendientes', [nombres(), leer.classList.contains('tarea--hecha')],
+    [['<b>Email</b> Ana', 'Plan week', 'Read chapter 3', 'Finish slides'], false]);
+
+  fila('Plan week').querySelector('.tarea__borrar').click();
+  comprobar('borrar lo anuncia y el foco pasa a la tarea siguiente', [$('#anuncio').textContent, d.activeElement === leer.querySelector('.tarea__check')],
+    ['Task deleted: Plan week.', true]);
+  await esperar(800);
+  comprobar('...y la fila desaparece', [nombres(), d.querySelectorAll('#lista-tareas .tarea').length], [['<b>Email</b> Ana', 'Read chapter 3', 'Finish slides'], 3]);
+
+  await cargarApp({ conservarDatos: true });
+  comprobar('al volver, se recuerdan las tareas, su estado y sus pomodoros', [
+    nombres(), pomodorosDe('Read chapter 3'), fila('Finish slides').classList.contains('tarea--hecha'),
+  ], [['<b>Email</b> Ana', 'Read chapter 3', 'Finish slides'], '2 pomodoros', true]);
+
+  localStorage.setItem('pomodoro:tareas', '{"tareas": [{"id": 1}, {"id": "x", "texto": "  "}, {"id": "y", "texto": "Ok", "pomodoros": -3}], "actual": "x"}');
+  await cargarApp({ conservarDatos: true });
+  comprobar('lo guardado roto se limpia', [nombres(), pomodorosDe('Ok'), $('#preparando').hidden], [['Ok'], '0 pomodoros', true]);
 }
 
 // ------------------------------------------------------------

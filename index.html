@@ -31,6 +31,7 @@
     <div class="cabecera__acciones">
       <nav class="cabecera__nav" aria-label="Sections">
         <a class="enlace-etiqueta" href="#temporizador">Timer</a>
+        <a class="enlace-etiqueta" href="#tareas">Tasks</a>
       </nav>
       <button type="button" class="enlace-etiqueta" id="boton-intro">How it works</button>
     </div>
@@ -117,6 +118,10 @@
              role="timer" no se anuncia solo (es aria-live="off"), así que no se lee cada segundo. -->
         <time class="reloj" id="reloj" role="timer" datetime="PT25M">25:00</time>
 
+        <!-- La tarea en la que se está trabajando. Solo se ve si hay una marcada
+             con "Set as current"; app.js escribe su nombre. -->
+        <p class="preparando" id="preparando" hidden>Now brewing: <span class="preparando__tarea" id="preparando-tarea"></span></p>
+
         <!-- Controles: botones nativos (foco, Enter y Espacio vienen de serie) -->
         <div class="controles">
           <button type="button" class="boton boton--principal" id="boton-principal">Start</button>
@@ -146,6 +151,28 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- Tareas del día. app.js crea cada fila; el HTML solo trae el formulario,
+         el estado vacío y la lista. Se guardan en el navegador (localStorage). -->
+    <section class="tareas" id="tareas" aria-labelledby="tareas-titulo">
+      <div class="tareas__cabecera">
+        <h2 class="tareas__titulo" id="tareas-titulo">Today's <span class="cursiva">tasks</span></h2>
+        <p class="etiqueta tareas__resumen" id="tareas-resumen" hidden></p>
+      </div>
+
+      <!-- Un <form> de verdad: Enter en el campo también añade la tarea. -->
+      <form class="tareas__formulario" id="formulario-tarea" novalidate>
+        <label class="tareas__etiqueta-campo" for="nueva-tarea">What do you want to finish?</label>
+        <div class="tareas__fila">
+          <input class="campo campo--texto" type="text" id="nueva-tarea" maxlength="120" autocomplete="off" aria-describedby="nueva-tarea-error">
+          <button type="submit" class="boton boton--principal tareas__anadir">Add</button>
+        </div>
+        <p class="ajuste__error" id="nueva-tarea-error" aria-live="polite"></p>
+      </form>
+
+      <p class="tareas__vacio" id="tareas-vacio">Nothing on the menu yet. Add your first task.</p>
+      <ul class="tareas__lista" id="lista-tareas"></ul>
     </section>
 
     <!-- Región viva: está vacía al cargar. app.js escribe aquí solo los avisos importantes

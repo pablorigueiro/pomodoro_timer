@@ -237,7 +237,8 @@ input {
   gap: var(--espacio-md);
 }
 
-.titulo-modo {
+.titulo-modo,
+.tareas__titulo {
   font-family: var(--fuente-titulos);
   font-size: var(--texto-titulo-grande);
   font-weight: var(--peso-normal);
@@ -515,6 +516,293 @@ input {
 .contador {
   font-size: var(--texto-pequeno);
   color: var(--color-texto-secundario);
+}
+
+/* "Now brewing: …" bajo el reloj: la tarea en la que se está trabajando. */
+.preparando {
+  font-size: var(--texto-pequeno);
+  color: var(--color-texto-secundario);
+}
+
+.preparando[hidden] {
+  display: none;
+}
+
+.preparando__tarea {
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-titulo);
+  font-style: italic;
+  color: var(--color-texto);
+}
+
+/* ============================================================
+   8 B. TAREAS DEL DÍA
+   Filas separadas por líneas finas, como una carta: nada de tarjetas.
+   ============================================================ */
+
+.tareas {
+  display: grid;
+  gap: var(--espacio-md);
+  max-width: var(--ancho-tareas);
+  padding-block: var(--espacio-lg) var(--espacio-2xl);
+  scroll-margin-top: var(--espacio-md);
+}
+
+.tareas__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espacio-xs) var(--espacio-md);
+}
+
+.tareas__resumen {
+  color: var(--color-texto-secundario);
+}
+
+.tareas__formulario {
+  display: grid;
+  gap: var(--espacio-xs);
+}
+
+.tareas__etiqueta-campo {
+  font-size: var(--texto-pequeno);
+  color: var(--color-texto-secundario);
+}
+
+.tareas__fila {
+  display: flex;
+  gap: var(--espacio-xs);
+}
+
+.campo--texto {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  padding-inline: var(--espacio-md);
+}
+
+.tareas__anadir {
+  min-width: 0;
+}
+
+/* Estado vacío: una invitación, en la cursiva de la carta. */
+.tareas__vacio {
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-titulo);
+  font-style: italic;
+  color: var(--color-texto-secundario);
+}
+
+.tareas__vacio[hidden],
+.tareas__resumen[hidden] {
+  display: none;
+}
+
+.tareas__lista {
+  padding: 0;
+  list-style: none;
+}
+
+.tareas__lista:not(:empty) {
+  border-top: var(--borde-grosor) solid var(--color-linea);
+}
+
+/* Cada fila crece de alto (de 0fr a 1fr) y aparece con un fundido al añadirse,
+   y hace lo contrario al borrarse. */
+.tarea {
+  display: grid;
+  grid-template-rows: 1fr;
+  border-bottom: var(--borde-grosor) solid var(--color-linea);
+  transition:
+    grid-template-rows var(--transicion-capa),
+    opacity var(--transicion-capa);
+}
+
+.tarea--entrando,
+.tarea--saliendo {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.tarea__contenido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--espacio-sm);
+  min-height: 0;
+  overflow: hidden; /* necesario para que la fila pueda medir 0 de alto */
+  padding: var(--espacio-xs); /* deja sitio al anillo de foco, que si no se cortaría */
+}
+
+/* Casilla nativa con aspecto redondo. Sigue siendo un checkbox: se marca con
+   Espacio y los lectores de pantalla la anuncian como casilla. */
+.tarea__check {
+  appearance: none;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: var(--tamano-casilla);
+  height: var(--tamano-casilla);
+  margin: 0;
+  border: var(--borde-grosor) solid var(--color-borde);
+  border-radius: 50%;
+  background-color: var(--color-superficie);
+  cursor: pointer;
+  transition:
+    background-color var(--transicion-rapida),
+    border-color var(--transicion-rapida);
+}
+
+/* La marca de "hecho": una ese girada (dos bordes de un rectángulo). */
+.tarea__check::before {
+  content: "";
+  width: calc(var(--tamano-casilla) * 0.25);
+  height: calc(var(--tamano-casilla) * 0.45);
+  margin-top: calc(var(--tamano-casilla) * -0.08);
+  border-right: var(--foco-grosor) solid var(--color-sobre-espresso);
+  border-bottom: var(--foco-grosor) solid var(--color-sobre-espresso);
+  rotate: 45deg;
+  scale: 0;
+  transition: scale var(--transicion-rapida);
+}
+
+.tarea__check:checked {
+  border-color: var(--color-espresso);
+  background-color: var(--color-espresso);
+}
+
+.tarea__check:checked::before {
+  scale: 1;
+}
+
+.tarea__nombre {
+  flex: 1 1 calc(var(--espacio-2xl) * 2.5); /* 160px antes de pasar las acciones abajo */
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--tactil-minimo);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+/* Tachado animado: una línea (un fondo de 1px) que crece de izquierda a derecha,
+   también si el nombre ocupa varias líneas. */
+.tarea__texto {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 55%;
+  background-size: 0 var(--borde-grosor);
+  transition:
+    background-size var(--transicion-capa),
+    color var(--transicion-capa);
+}
+
+.tarea--hecha .tarea__texto {
+  background-size: 100% var(--borde-grosor);
+  color: var(--color-texto-secundario);
+}
+
+.tarea__acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-xs);
+  margin-left: auto;
+}
+
+.tarea__granos {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-xs);
+  font-size: var(--texto-etiqueta);
+  color: var(--color-texto-secundario);
+}
+
+/* Botón pequeño con forma de píldora y texto de etiqueta. Pulsado (aria-pressed),
+   se rellena en espresso como la opción elegida de las píldoras. */
+.boton-mini {
+  min-height: var(--tactil-minimo);
+  padding-inline: var(--espacio-sm);
+  border: var(--borde-grosor) solid var(--color-borde);
+  border-radius: var(--radio-completo);
+  background-color: transparent;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-etiqueta);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--espaciado-etiqueta);
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--transicion-rapida),
+    color var(--transicion-rapida);
+}
+
+.boton-mini[aria-pressed="true"] {
+  border-color: var(--color-espresso);
+  background-color: var(--color-espresso);
+  color: var(--color-sobre-espresso);
+}
+
+.boton-mini[hidden] {
+  display: none;
+}
+
+/* Borrar: una equis dibujada con dos líneas (sin emoji ni fuente de iconos). */
+.tarea__borrar {
+  position: relative;
+  flex-shrink: 0;
+  width: var(--tactil-minimo);
+  height: var(--tactil-minimo);
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-texto-secundario);
+  cursor: pointer;
+  transition:
+    opacity var(--transicion-rapida),
+    color var(--transicion-rapida),
+    background-color var(--transicion-rapida);
+}
+
+.tarea__borrar-icono::before,
+.tarea__borrar-icono::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--espacio-sm);
+  height: var(--foco-grosor);
+  border-radius: var(--radio-completo);
+  background-color: currentColor;
+  translate: -50% -50%;
+  rotate: 45deg;
+}
+
+.tarea__borrar-icono::after {
+  rotate: -45deg;
+}
+
+/* Con ratón, borrar solo aparece al pasar por la fila o al llegar con el teclado
+   (en pantallas táctiles no hay hover: se ve siempre). */
+@media (hover: hover) {
+  .tarea__borrar {
+    opacity: 0;
+  }
+
+  .tarea:hover .tarea__borrar,
+  .tarea:focus-within .tarea__borrar {
+    opacity: 1;
+  }
+
+  .tarea__borrar:hover {
+    background-color: var(--color-deshabilitado-fondo);
+    color: var(--color-texto);
+  }
+
+  .boton-mini:hover:not([aria-pressed="true"]) {
+    color: var(--color-texto);
+  }
 }
 
 /* ============================================================
@@ -1054,7 +1342,8 @@ input {
 [data-entrada] .reloj,
 [data-entrada] .temporizador__ilustracion,
 [data-entrada] .controles,
-[data-entrada] .contador {
+[data-entrada] .contador,
+[data-entrada] .tareas {
   animation: entrar calc(var(--intro-ritmo) * 1.5) ease-out backwards;
   animation-delay: calc(var(--intro-ritmo) * var(--orden) * 0.4);
 }
@@ -1069,6 +1358,7 @@ input {
 [data-entrada] .temporizador__ilustracion { --orden: 2; }
 [data-entrada] .controles,
 [data-entrada] .contador                  { --orden: 3; }
+[data-entrada] .tareas                    { --orden: 4; }
 
 @keyframes entrar {
   from {

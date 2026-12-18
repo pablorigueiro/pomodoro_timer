@@ -123,6 +123,8 @@
   --ancho-maximo:  72rem; /* 1152px: caben las dos columnas en escritorio */
   --ancho-lectura: 28rem; /* 448px: unas 55 letras por línea */
   --tactil-minimo: 2.75rem; /* 44px: área mínima de toque */
+  --ancho-tareas:  40rem;   /* 640px: la lista de tareas, bajo el temporizador */
+  --tamano-casilla: 1.5rem; /* 24px: casilla redonda de las tareas (mínimo WCAG 2.5.8) */
   --tamano-punto:  0.5rem;  /* 8px: el punto de color de la cabecera */
   --grano-ancho:   0.5625rem; /* granos de café: marcadores de la intro y pomodoros de las tareas */
   --grano-alto:    0.75rem;
