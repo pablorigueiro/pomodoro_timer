@@ -6,13 +6,12 @@
   variables y nunca valores sueltos. Así, para cambiar el diseño basta con tocar este archivo.
 
   Explicación de cada decisión: docs/04-sistema-visual.md
-  Dirección: "Cafetería al caer la tarde" (elegida). Las anteriores están al final.
+  Dirección: "Cafetería de autor, de día" (elegida). Las anteriores están al final.
 */
 
 :root {
-  /* Indica al navegador que la página es oscura: así las barras de scroll
-     y los controles nativos también se muestran en oscuro. */
-  color-scheme: dark;
+  /* Página clara: barras de scroll y controles nativos también en claro. */
+  color-scheme: light;
 
   /* ============================================================
      1. COLOR
@@ -20,79 +19,80 @@
      Los ratios están anotados al lado de cada color.
      ============================================================ */
 
-  /* Neutros: madera de nogal y crema de leche */
-  --color-fondo:            #2A1E18; /* madera oscura, la barra de la cafetería */
-  --color-superficie:       #3A2B23; /* un tono más claro: selector, botón deshabilitado */
-  --color-borde:            #8D7766; /* 3.83:1 sobre fondo (mínimo para bordes: 3:1) */
-  --color-texto:            #F4E9DA; /* crema de leche. 13.50:1 sobre fondo, 11.30:1 sobre superficie */
-  --color-texto-secundario: #CDB9A3; /*  8.53:1 sobre fondo,  7.14:1 sobre superficie */
+  /* Neutros: papel de algodón, blanco cálido y café casi negro */
+  --color-fondo:            #F5EFE6; /* crema muy claro, liso */
+  --color-superficie:       #FFFCF7; /* tarjetas: blanco cálido */
+  --color-texto:            #2A1E17; /* café casi negro. 14.17:1 sobre fondo, 15.83:1 sobre superficie */
+  --color-texto-secundario: #6B5E55; /* gris cálido.      5.47:1 sobre fondo,  6.11:1 sobre superficie */
+  --color-borde:            #8F7E6F; /* bordes de controles: 3.41:1 sobre fondo, 3.81:1 sobre superficie (mín. 3:1) */
+  --color-linea:            #E6DCCF; /* líneas finas de separación: solo decoran, no necesitan 3:1 */
 
-  /* Modo trabajo: caramelo (café con leche) */
-  --color-trabajo:          #E8AC6E; /* 8.14:1 sobre fondo */
-  --color-trabajo-hover:    #EDBD8B; /* 9.44:1 con texto oscuro encima */
-  --color-trabajo-pulsado:  #CC9761; /* 6.29:1 con texto oscuro encima */
+  /* Acento de Focus: caramelo / azúcar de palma tostado. Con moderación. */
+  --color-trabajo:          #96592C; /* 4.88:1 sobre fondo, 5.45:1 sobre superficie: vale también para texto pequeño */
 
-  /* Modo descanso: azul porcelana (la taza de té) */
-  --color-descanso:         #A8C6DE; /*  9.09:1 sobre fondo */
-  --color-descanso-hover:   #B9D1E5; /* 10.26:1 con texto oscuro encima */
-  --color-descanso-pulsado: #94AEC3; /*  7.02:1 con texto oscuro encima */
+  /* Acento de Break: salvia apagada. Casi igual de oscura que el caramelo, así que el
+     modo SIEMPRE va también con texto ("Deep focus" / "Slow break"). */
+  --color-descanso:         #5F6F53; /* 4.73:1 sobre fondo, 5.28:1 sobre superficie */
 
-  /* Foco de teclado: crema muy clara, distinta del caramelo y del azul */
-  --color-foco:             #FFF1BF; /* 14.33:1 sobre fondo */
+  /* Botón principal y opciones elegidas: espresso con texto crema */
+  --color-espresso:         #2A1E17;
+  --color-espresso-hover:   #443933; /* crema encima:  9.78:1 */
+  --color-espresso-pulsado: #201611; /* crema encima: 15.51:1 */
+  --color-sobre-espresso:   #F5EFE6; /* crema sobre espresso: 14.17:1 */
 
   /* Deshabilitado */
-  --color-deshabilitado-fondo: var(--color-superficie);
-  --color-deshabilitado-texto: #A8937F; /* 4.61:1 sobre superficie */
+  --color-deshabilitado-fondo: #ECE4D9;
+  --color-deshabilitado-texto: #6E6259; /* 4.69:1 sobre su fondo, 5.17:1 sobre el fondo de la página */
 
-  /* La taza (el reloj va dentro) */
-  --color-porcelana:        #EFE6D8; /* borde de la taza y asa */
-  --color-platillo:         #D9CBB8; /* platillo: un poco más oscuro que la taza */
-  --color-cafe:             #4A2E20; /* el café. Texto crema encima: 10.29:1 */
-  --color-cafe-claro:       #5C3A28; /* centro del café, donde le da la luz */
-  --color-aro-vacio:        rgb(244 233 218 / 0.12); /* parte del aro que aún no se ha llenado */
-  --sombra-taza:            0 1.25rem 2.5rem rgb(0 0 0 / 0.45); /* sombra cálida bajo la taza */
+  /* La taza (el vaso la sustituirá) */
+  --color-porcelana:        #FFFCF7;
+  --color-platillo:         #EAE0D3;
+  --color-cafe:             #4A2E20;
+  --color-cafe-claro:       #5C3A28;
+  --color-aro-vacio:        rgb(255 252 247 / 0.18);
+  --sombra-taza:            0 1.5rem 2.5rem -1rem rgb(42 30 23 / 0.28);
 
-  /* Luz de lámpara: halo cálido en la parte de arriba del fondo.
-     En su punto más fuerte el fondo queda en #453224: el texto sigue en 10.10:1. */
-  --color-lampara:          rgb(232 172 110 / 0.14);
-
-  /* Grano muy fino (como madera o papel), para que el fondo no sea plano.
-     Es una imagen SVG de ruido escrita dentro del propio CSS. */
-  --textura-grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.9 0 0 0 0 0.8 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* Sombra muy sutil y difusa de las tarjetas: separa sin "flotar" */
+  --sombra-suave:
+    0 1px 2px rgb(42 30 23 / 0.04),
+    0 0.75rem 2rem -0.75rem rgb(42 30 23 / 0.14);
 
   /* Acento activo: cambia según el modo (ver [data-modo] más abajo).
      Los componentes usan siempre --color-acento, nunca trabajo/descanso directamente. */
-  --color-acento:         var(--color-trabajo);
-  --color-acento-hover:   var(--color-trabajo-hover);
-  --color-acento-pulsado: var(--color-trabajo-pulsado);
-  --color-sobre-acento:   var(--color-fondo); /* texto dentro de un botón de acento */
+  --color-acento:           var(--color-trabajo);
+
+  /* Foco de teclado: anillo fino en el color del modo, separado del control.
+     Caramelo 4.88:1 y salvia 4.73:1 sobre el fondo (mínimo para el foco: 3:1). */
+  --color-foco:             var(--color-acento);
 
   /* ============================================================
      2. TIPOGRAFÍA (Google Fonts)
-     Young Serif: rótulo de cafetería (título y reloj). Tiene cifras alineadas
-     (lnum) y de ancho fijo (tnum), imprescindibles para el reloj.
-     Nunito: interfaz. Terminaciones redondeadas, se lee bien en tamaños pequeños.
+     Cormorant Garamond: serif de alto contraste para títulos y reloj, en peso
+     regular y su cursiva. Tiene cifras alineadas (lnum) y de ancho fijo (tnum).
+     Jost: sans geométrica y fina para la interfaz.
      ============================================================ */
-  --fuente-rotulo: "Young Serif", Georgia, "Times New Roman", serif;
-  --fuente:        "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fuente-titulos: "Cormorant Garamond", Garamond, Georgia, serif;
+  --fuente:         "Jost", "Avenir Next", "Segoe UI", system-ui, sans-serif;
 
-  /* Escala de 4 tamaños. El reloj es fluido: crece con el ancho de pantalla
-     entre un mínimo y un máximo (clamp), y siempre cabe dentro de la taza. */
-  --texto-reloj:   clamp(3.25rem, 17vw, 5rem); /* 52px → 80px */
-  --texto-titulo:  1.5rem;   /* 24px */
-  --texto-base:    1rem;     /* 16px */
-  --texto-pequeno: 0.875rem; /* 14px */
+  --texto-reloj:          clamp(4.5rem, 20vw, 8.5rem);  /* 72px → 136px */
+  --texto-titulo-grande:  clamp(2.5rem, 7vw, 3.5rem);   /* 40px → 56px: "Deep focus" */
+  --texto-titulo:         1.375rem;  /* 22px: nombre de la cabecera */
+  --texto-base:           1rem;      /* 16px */
+  --texto-pequeno:        0.875rem;  /* 14px */
+  --texto-boton:          0.8125rem; /* 13px, en mayúsculas espaciadas */
+  --texto-etiqueta:       0.6875rem; /* 11px: rótulos tipo carta, "SESSION 2 · FOCUS" */
 
   --peso-normal:   400;
   --peso-medio:    500;
-  --peso-fuerte:   700;
-  --peso-reloj:    400; /* Young Serif solo tiene un grosor, ya robusto */
+  --peso-reloj:    400; /* regular, no negrita: el contraste del trazo ya da presencia */
 
-  --interlineado-reloj: 1;
-  --interlineado-texto: 1.5;
-  --interlineado-titulo: 1.25; /* títulos de varias líneas: más juntas que el texto */
+  --interlineado-reloj:  1;
+  --interlineado-titulo: 1.05;
+  --interlineado-texto:  1.6;
 
-  --espaciado-letras-reloj: 0; /* esta fuente ya viene bien espaciada */
+  --espaciado-etiqueta: 0.2em;  /* las mayúsculas pequeñas necesitan aire entre letras */
+  --espaciado-boton:    0.16em;
+  --espaciado-letras-reloj: -0.01em;
 
   /* ============================================================
      3. ESPACIADO (escala de 8)
@@ -103,58 +103,63 @@
   --espacio-lg:  2rem;   /* 32px */
   --espacio-xl:  3rem;   /* 48px */
   --espacio-2xl: 4rem;   /* 64px */
+  --espacio-3xl: 6rem;   /* 96px: el "aire" entre grandes bloques */
 
-  --ancho-maximo: 32rem; /* 512px: el contenido no se estira en escritorio */
-  --ancho-lectura: 24rem; /* 384px: unas 45 letras por línea, cómodo para leer */
-  --tamano-punto:  0.625rem; /* 10px: puntos de color de la lista de la introducción */
+  --ancho-maximo:  72rem; /* 1152px: caben las dos columnas en escritorio */
+  --ancho-lectura: 28rem; /* 448px: unas 55 letras por línea */
   --tactil-minimo: 2.75rem; /* 44px: área mínima de toque */
+  --tamano-punto:  0.5rem;  /* 8px: puntos de color (cabecera, lista de la introducción) */
 
-  /* La taza: tamaño fluido, como el reloj */
-  --taza-tamano:    clamp(14.5rem, 72vw, 21rem); /* 232px → 336px */
-  --taza-borde:     0.625rem; /* 10px: canto de porcelana */
-  --platillo-ancho: 0.875rem; /* 14px: el platillo asoma alrededor de la taza */
-  --aro-grosor:     0.5rem;   /*  8px: aro de crema que marca el progreso */
-  --taza-tamano-intro: clamp(10.5rem, 48vw, 15rem); /* 168px → 240px: deja sitio al texto */
-  --taza-tamano-intro-ancha: 20rem; /* 320px: en pantallas anchas la taza va al lado del texto */
-
-  /* ============================================================
-     4. BORDES Y RADIOS (solo 2 radios, más el círculo de la taza)
-     ============================================================ */
-  --radio-pequeno:  0.75rem; /* 12px: selector de modo y superficies */
-  --radio-completo: 999px;   /* píldora: botones */
-
-  --borde-grosor:   1px;
-  --foco-grosor:    3px;
-  --foco-separacion: 3px;   /* hueco entre el botón y el anillo de foco */
-  --subrayado-separacion: 0.2em; /* distancia entre el texto y su subrayado */
+  /* La taza: tamaño fluido */
+  --taza-tamano:    clamp(14.5rem, 60vw, 22rem);
+  --taza-borde:     0.625rem;
+  --platillo-ancho: 0.875rem;
+  --aro-grosor:     0.5rem;
+  --taza-tamano-intro: clamp(10.5rem, 48vw, 15rem);
+  --taza-tamano-intro-ancha: 20rem;
 
   /* ============================================================
-     5. MOVIMIENTO
+     4. BORDES Y RADIOS
      ============================================================ */
-  --transicion-rapida: 120ms ease-out; /* hover y pulsado */
-  --transicion-modo:   600ms ease-in-out; /* cambio trabajo → descanso: lento, calmado */
+  --radio-pequeno:  0.75rem; /* 12px: tarjetas y grupos */
+  --radio-completo: 999px;   /* píldora: botones y opciones */
 
-  /* Aviso de fin de ciclo: sale vapor de la taza unas veces (ver styles.css) */
+  --borde-grosor:    1px;
+  --foco-grosor:     2px;   /* anillo fino */
+  --foco-separacion: 3px;   /* hueco entre el control y el anillo */
+  --subrayado-separacion: 0.25em;
+
+  /* ============================================================
+     5. MOVIMIENTO (lento y suave: ease-out, nada elástico)
+     ============================================================ */
+  --transicion-rapida: 200ms ease-out; /* hover y pulsado */
+  --transicion-modo:   600ms ease-out; /* cambio Focus → Break */
+
+  /* Aviso de fin de ciclo (vapor de la taza; el vaso lo cambiará) */
   --vapor-duracion:     2.4s;
   --vapor-repeticiones: 4;
-  --vapor-altura:       6rem;   /* cuánto sube cada voluta: sale por encima del borde de la taza */
-  --vapor-vaiven:       0.375rem; /* cuánto ondula a los lados mientras sube */
+  --vapor-altura:       6rem;
+  --vapor-vaiven:       0.375rem;
 
   /* Introducción (onboarding). Todo se mide en "pasos" de este ritmo:
      cambiar este único valor acelera o frena la escena entera.
      app.js lee esta misma variable para que el reloj cuente a la vez. */
   --intro-ritmo:       0.6s;
   --intro-subida:      0.75rem; /* cuánto sube cada elemento al aparecer */
-  --color-resplandor:  rgb(232 172 110 / 0.22); /* halo tras la taza. Texto encima: 8.42:1, secundario 5.32:1 */
-  --resplandor-tamano: 10rem; /* difuminado del halo: cuánto se extiende la luz */
 }
 
-/* Cambio de modo: basta con poner data-modo="descanso" en <body>
-   y todos los componentes que usan --color-acento cambian a azul porcelana. */
+/* Cambio de modo: basta con poner data-modo="descanso" en <body> (o en cualquier
+   contenedor) y todo lo que usa --color-acento pasa a salvia. */
 [data-modo="descanso"] {
-  --color-acento:         var(--color-descanso);
-  --color-acento-hover:   var(--color-descanso-hover);
-  --color-acento-pulsado: var(--color-descanso-pulsado);
+  --color-acento: var(--color-descanso);
+}
+
+/* Las variables que dependen del acento se recalculan donde cambia el modo.
+   (Una variable hecha con var() se calcula en el elemento donde se declara:
+   si solo estuviera en :root, se quedaría siempre en caramelo.) */
+:root,
+[data-modo] {
+  --color-foco: var(--color-acento);
 }
 
 /* Si la persona pidió al sistema reducir el movimiento, se quitan las transiciones. */
@@ -169,9 +174,9 @@
 /* ============================================================
    ESTADOS DEL BOTÓN PRINCIPAL: referencia
 
-   Normal:        fondo --color-acento,         texto --color-sobre-acento
-   Hover:         fondo --color-acento-hover
-   Pulsado:       fondo --color-acento-pulsado  + scale(0.98)
+   Normal:        fondo --color-espresso,          texto --color-sobre-espresso
+   Hover:         fondo --color-espresso-hover
+   Pulsado:       fondo --color-espresso-pulsado   + scale(0.98)
    Foco:          outline --foco-grosor solid --color-foco,
                   outline-offset --foco-separacion
    Deshabilitado: fondo --color-deshabilitado-fondo,
@@ -180,6 +185,14 @@
 
 /* ============================================================
    DIRECCIONES ANTERIORES (como referencia; no activas)
+
+   "Cafetería al caer la tarde" (oscura y cálida): madera de nogal, crema de leche,
+   caramelo y azul porcelana; Young Serif + Nunito; reloj dentro de una taza vista
+   desde arriba con vapor al terminar.
+      --color-fondo: #2A1E18;  --color-superficie: #3A2B23;  --color-borde: #8D7766;
+      --color-texto: #F4E9DA;  --color-texto-secundario: #CDB9A3;
+      --color-trabajo: #E8AC6E;  --color-descanso: #A8C6DE;  --color-foco: #FFF1BF;
+      --color-cafe: #4A2E20;  --color-porcelana: #EFE6D8;  --color-lampara: rgb(232 172 110 / 0.14);
 
    "Grafito y pastel" (la primera versión, minimalista): fondo grafito, rosa y azul pastel,
    fuente Manrope.

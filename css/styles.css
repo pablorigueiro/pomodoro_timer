@@ -3,9 +3,9 @@
 
   Reglas de este archivo:
   - Solo usa las variables de tokens.css, nunca colores ni medidas sueltos.
-  - Mobile first: los estilos base son para móvil y la media query del final
-    solo amplía para pantallas anchas.
-  - Los estados vienen del HTML: data-modo y data-estado en <body>,
+  - Mobile first: los estilos base son para móvil y las media queries del final
+    solo amplían para pantallas anchas.
+  - Los estados vienen del HTML: data-modo, data-estado y data-aviso en <body>,
     :checked y :disabled en los controles. app.js solo cambia esos atributos.
 */
 
@@ -26,27 +26,28 @@ h1,
 h2,
 p,
 ol,
+ul,
 fieldset {
   margin: 0;
 }
 
+/* Desplazamiento suave al pulsar los enlaces de la cabecera (solo si no se pidió
+   reducir el movimiento). */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
-  /* Dos filas: la cabecera ocupa lo justo y el temporizador, el resto de la pantalla. */
-  display: grid;
-  grid-template-rows: auto 1fr;
   min-height: 100vh;  /* respaldo para navegadores antiguos */
   min-height: 100dvh; /* "dvh" descuenta las barras del navegador del móvil */
 
-  /* Fondo de madera con luz de lámpara: un halo cálido que cae desde arriba
-     y un grano muy fino encima, para que no se vea plano. */
   background-color: var(--color-fondo);
-  background-image:
-    var(--textura-grano),
-    radial-gradient(ellipse 120% 70% at 50% -10%, var(--color-lampara), transparent 70%);
   color: var(--color-texto);
   font-family: var(--fuente);
   font-size: var(--texto-base);
-  font-weight: var(--peso-medio);
+  font-weight: var(--peso-normal);
   line-height: var(--interlineado-texto);
 }
 
@@ -56,8 +57,9 @@ input {
   font: inherit;
 }
 
-/* Foco de teclado: un único estilo para toda la página.
-   :focus-visible solo lo muestra al navegar con teclado, no al hacer clic con el ratón. */
+/* Foco de teclado: un único estilo para toda la página. Anillo fino del color
+   del modo, separado del control. :focus-visible solo lo muestra al navegar con
+   teclado, no al hacer clic con el ratón. */
 :focus-visible {
   outline: var(--foco-grosor) solid var(--color-foco);
   outline-offset: var(--foco-separacion);
@@ -81,7 +83,53 @@ input {
 }
 
 /* ============================================================
-   2. CABECERA
+   2. PIEZAS TIPOGRÁFICAS
+   ============================================================ */
+
+/* Etiqueta tipo carta: diminuta, en mayúsculas y con mucho espacio entre letras.
+   En el HTML el texto va en minúsculas; las mayúsculas las pone el CSS, para que
+   los lectores de pantalla no lo deletreen letra a letra. */
+.etiqueta,
+.enlace-etiqueta {
+  font-family: var(--fuente);
+  font-size: var(--texto-etiqueta);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--espaciado-etiqueta);
+  text-transform: uppercase;
+}
+
+.etiqueta {
+  color: var(--color-acento);
+  transition: color var(--transicion-modo);
+}
+
+/* Enlaces y botones con aspecto de etiqueta (cabecera, "Skip"). Mantienen el área
+   táctil mínima aunque el texto sea pequeño. */
+.enlace-etiqueta {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tactil-minimo);
+  padding: 0 var(--espacio-xs);
+  border: 0;
+  border-radius: var(--radio-pequeno);
+  background: none;
+  color: var(--color-texto-secundario);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--transicion-rapida);
+}
+
+/* La palabra en cursiva de los títulos ("Deep focus"): el único sitio, junto a la
+   etiqueta, donde aparece el color del modo. */
+.cursiva {
+  font-style: italic;
+  color: var(--color-acento);
+  transition: color var(--transicion-modo);
+}
+
+/* ============================================================
+   3. CABECERA
    ============================================================ */
 
 .cabecera {
@@ -89,88 +137,110 @@ input {
   align-items: center;
   justify-content: space-between;
   gap: var(--espacio-sm);
-  padding: var(--espacio-sm);
+  max-width: var(--ancho-maximo);
+  margin-inline: auto;
+  padding: var(--espacio-sm) var(--espacio-md);
 }
 
-/* Botón de texto: para acciones secundarias que no deben competir con nada
-   ("Cómo funciona", "Saltar"). Subrayado, para que se vea que se puede pulsar
-   aunque no tenga forma de botón. Mantiene el área táctil mínima. */
-.boton-texto {
-  min-height: var(--tactil-minimo);
-  padding-inline: var(--espacio-xs);
-  border: 0;
-  border-radius: var(--radio-pequeno);
-  background: none;
-  color: var(--color-texto-secundario);
-  text-decoration: underline;
-  text-underline-offset: var(--subrayado-separacion);
-  white-space: nowrap; /* "Cómo funciona" en una sola línea */
-  cursor: pointer;
-  transition: color var(--transicion-rapida);
-}
-
-/* Discreta: tamaño de título y tono secundario para no competir con la taza,
-   pero con la letra de rótulo de cafetería, que le da personalidad. */
 .cabecera__titulo {
-  font-family: var(--fuente-rotulo);
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-xs);
+  font-family: var(--fuente-titulos);
   font-size: var(--texto-titulo);
-  font-weight: var(--peso-normal); /* Young Serif tiene un solo grosor: pedir otro lo "falsearía" */
-  color: var(--color-texto-secundario);
+  font-weight: var(--peso-normal);
+  white-space: nowrap;
+}
+
+/* Punto de color: dice de un vistazo en qué modo estás, también desde arriba. */
+.cabecera__punto {
+  width: var(--tamano-punto);
+  height: var(--tamano-punto);
+  border-radius: 50%;
+  background-color: var(--color-acento);
+  transition: background-color var(--transicion-modo);
+}
+
+.cabecera__acciones,
+.cabecera__nav {
+  display: flex;
+  align-items: center;
+}
+
+/* En móvil solo cabe "How it works"; los enlaces de sección aparecen desde 40rem. */
+.cabecera__nav {
+  display: none;
 }
 
 /* ============================================================
-   3. ZONA PRINCIPAL
+   4. PÁGINA Y TEMPORIZADOR
    ============================================================ */
 
-/* Columna centrada en vertical y horizontal, con un ancho máximo
-   para que en escritorio no se estire. */
+.pagina {
+  max-width: var(--ancho-maximo);
+  margin-inline: auto;
+  padding: 0 var(--espacio-md) var(--espacio-2xl);
+}
+
+/* Móvil: la ilustración arriba y el texto debajo, todo alineado a la izquierda. */
 .temporizador {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--espacio-lg);
+  gap: var(--espacio-xl);
+  padding-block: var(--espacio-lg);
+  scroll-margin-top: var(--espacio-md); /* al llegar con el enlace "Timer", deja aire arriba */
+}
 
-  width: 100%;
-  max-width: var(--ancho-maximo);
-  margin-inline: auto;
-  padding: var(--espacio-lg) var(--espacio-sm) var(--espacio-xl);
+.temporizador__ilustracion {
+  order: -1;
+  display: grid;
+  place-items: center;
+}
+
+.temporizador__texto {
+  display: grid;
+  justify-items: start;
+  gap: var(--espacio-md);
+}
+
+.titulo-modo {
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-titulo-grande);
+  font-weight: var(--peso-normal);
+  line-height: var(--interlineado-titulo);
 }
 
 /* ============================================================
-   4. SELECTOR DE MODO (radios con aspecto de selector segmentado)
+   5. SELECTOR DE MODO (radios con aspecto de píldoras)
    ============================================================ */
 
 .selector-modo {
   display: flex;
-  gap: calc(var(--espacio-xs) / 2);
-  padding: calc(var(--espacio-xs) / 2);
-  border: var(--borde-grosor) solid var(--color-borde);
-  border-radius: var(--radio-pequeno);
-  background-color: var(--color-superficie);
+  gap: var(--espacio-xs);
+  padding: 0;
+  border: 0;
 }
 
+/* Las opciones no elegidas son solo texto; la elegida va rellena en espresso. */
 .selector-modo label {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   min-height: var(--tactil-minimo);
   padding-inline: var(--espacio-md);
-  border-radius: calc(var(--radio-pequeno) / 2);
+  border-radius: var(--radio-completo);
   color: var(--color-texto-secundario);
+  font-size: var(--texto-pequeno);
   cursor: pointer;
-  /* El fondo cambia despacio al pasar de trabajo a descanso (caramelo → azul porcelana). */
   transition:
-    background-color var(--transicion-modo),
+    background-color var(--transicion-rapida),
     color var(--transicion-rapida);
 }
 
-/* Opción elegida: se rellena con el acento y el texto pasa a negrita.
-   Así no depende solo del color: también cambian el relleno y el grosor. */
+/* Opción elegida: relleno espresso y texto crema. No depende solo del color:
+   cambia el relleno entero. */
 .selector-modo input:checked + label {
-  background-color: var(--color-acento);
-  color: var(--color-sobre-acento);
-  font-weight: var(--peso-fuerte);
+  background-color: var(--color-espresso);
+  color: var(--color-sobre-espresso);
 }
 
 /* El radio está oculto, así que el anillo de foco se dibuja en su etiqueta. */
@@ -180,8 +250,7 @@ input {
 }
 
 /* Mientras el reloj corre, app.js desactiva el fieldset.
-   La opción elegida se sigue viendo (el modo debe leerse siempre);
-   la otra se apaga y el cursor indica que no se puede pulsar. */
+   La opción elegida se sigue viendo (el modo debe leerse siempre). */
 .selector-modo:disabled label {
   cursor: not-allowed;
 }
@@ -191,34 +260,137 @@ input {
 }
 
 /* ============================================================
-   5. LA TAZA Y EL RELOJ
+   6. RELOJ
+   ============================================================ */
+
+.reloj {
+  display: block;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-reloj);
+  font-weight: var(--peso-reloj);
+  line-height: var(--interlineado-reloj);
+  letter-spacing: var(--espaciado-letras-reloj);
+  /* Cifras alineadas y de ancho fijo: el reloj no "baila" al cambiar los números. */
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--color-texto);
+  transition: color var(--transicion-modo);
+}
+
+/* En pausa, el reloj se atenúa: el tiempo está "congelado". */
+[data-estado="pausado"] .reloj {
+  color: var(--color-texto-secundario);
+}
+
+/* ============================================================
+   7. BOTONES
+   ============================================================ */
+
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-sm);
+}
+
+/* Píldoras con texto en mayúsculas pequeñas y espaciadas, como una carta. */
+.boton {
+  min-height: var(--tactil-minimo);
+  padding: var(--espacio-xs) var(--espacio-lg);
+  border: var(--borde-grosor) solid transparent;
+  border-radius: var(--radio-completo);
+  font-size: var(--texto-boton);
+  font-weight: var(--peso-medio);
+  letter-spacing: var(--espaciado-boton);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--transicion-rapida),
+    border-color var(--transicion-rapida),
+    color var(--transicion-rapida),
+    transform var(--transicion-rapida);
+}
+
+/* Pulsado: se "hunde" un poco para confirmar el toque. */
+.boton:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.boton:disabled {
+  background-color: var(--color-deshabilitado-fondo);
+  border-color: transparent;
+  color: var(--color-deshabilitado-texto);
+  cursor: not-allowed;
+}
+
+/* Principal: espresso. Es lo más oscuro de la pantalla: se encuentra sin buscarlo. */
+.boton--principal {
+  min-width: calc(var(--espacio-2xl) * 2.5); /* 160px */
+  background-color: var(--color-espresso);
+  color: var(--color-sobre-espresso);
+}
+
+.boton--principal:active:not(:disabled) {
+  background-color: var(--color-espresso-pulsado);
+}
+
+/* Secundario: solo un borde fino. */
+.boton--secundario {
+  background-color: transparent;
+  border-color: var(--color-borde);
+  color: var(--color-texto);
+}
+
+.boton--secundario:active:not(:disabled) {
+  background-color: var(--color-superficie);
+}
+
+/* Hover solo en dispositivos con ratón: en móvil el hover se "queda pegado". */
+@media (hover: hover) {
+  .boton--principal:hover:not(:disabled):not(:active) {
+    background-color: var(--color-espresso-hover);
+  }
+
+  .boton--secundario:hover:not(:disabled) {
+    background-color: var(--color-superficie);
+  }
+
+  .selector-modo:not(:disabled) input:not(:checked) + label:hover,
+  .enlace-etiqueta:hover {
+    color: var(--color-texto);
+  }
+}
+
+/* ============================================================
+   8. CONTADOR
+   ============================================================ */
+
+.contador {
+  font-size: var(--texto-pequeno);
+  color: var(--color-texto-secundario);
+}
+
+/* ============================================================
+   9. LA TAZA (ilustración)
    Una taza vista desde arriba: platillo, borde de porcelana, asa y el café dentro.
-   El reloj flota sobre el café.
+   Su aro se llena con --progreso.
    ============================================================ */
 
 .taza {
   --progreso: 0; /* app.js lo actualiza: 0 = recién empezado, 1 = terminado */
 
   position: relative;
-  display: grid;
-  place-items: center;
   width: var(--taza-tamano);
-  aspect-ratio: 1; /* siempre un círculo perfecto */
-  margin-block: var(--platillo-ancho); /* deja sitio al platillo, que es una sombra */
+  aspect-ratio: 1;
+  margin: var(--platillo-ancho);
 
   border: var(--taza-borde) solid var(--color-porcelana);
   border-radius: 50%;
-  /* El café: un poco más claro en el centro, donde le da la luz de la lámpara */
   background: radial-gradient(circle at 50% 40%, var(--color-cafe-claro), var(--color-cafe) 70%);
-  /* Platillo (un aro sólido alrededor) y sombra cálida sobre la mesa */
   box-shadow:
     0 0 0 var(--platillo-ancho) var(--color-platillo),
     var(--sombra-taza);
 }
 
-/* Aro de crema: se llena en el sentido de las agujas del reloj con el tiempo
-   transcurrido, en el color del modo. Así se ve de un vistazo cuánto llevas.
-   conic-gradient pinta "un quesito" y la máscara deja solo el borde. */
+/* Aro de crema: se llena en el sentido de las agujas del reloj. */
 .taza::before {
   content: "";
   position: absolute;
@@ -233,7 +405,7 @@ input {
           mask: radial-gradient(farthest-side, transparent calc(100% - var(--aro-grosor)), black calc(100% - var(--aro-grosor) + 1px));
 }
 
-/* El asa, a la derecha. Es del mismo color que el borde, así que parece una sola pieza. */
+/* El asa, a la derecha. */
 .taza::after {
   content: "";
   position: absolute;
@@ -246,39 +418,11 @@ input {
   background-color: var(--color-porcelana);
 }
 
-.reloj {
-  position: relative; /* por encima del aro */
-  display: block;
-  font-family: var(--fuente-rotulo);
-  font-size: var(--texto-reloj);
-  font-weight: var(--peso-reloj);
-  line-height: var(--interlineado-reloj);
-  letter-spacing: var(--espaciado-letras-reloj);
-  /* Cifras alineadas y de ancho fijo: esta fuente trae por defecto cifras
-     "de estilo antiguo" (unas suben y otras bajan) y de distinto ancho.
-     Así, todas miden lo mismo y el reloj no "baila" al cambiar los números. */
-  font-variant-numeric: lining-nums tabular-nums;
-  color: var(--color-texto);
-  transition: color var(--transicion-modo);
-}
-
-/* El color del reloj cuenta en qué estado está el temporizador. */
-[data-estado="corriendo"] .reloj {
-  color: var(--color-acento);
-}
-
-[data-estado="pausado"] .reloj {
-  color: var(--color-texto-secundario);
-}
-
-/* ---------- Aviso de fin de ciclo: sale vapor de la taza ----------
-   app.js pone data-aviso en <body> al acabar un ciclo y lo quita con la
-   siguiente acción. "Tu café está listo": el reloj toma el color del nuevo
-   modo y suben unas volutas de vapor, despacio, unas cuantas veces. */
+/* ---------- Aviso de fin de ciclo: sale vapor de la taza ---------- */
 
 .taza__vapor {
   position: absolute;
-  bottom: 80%; /* nace en el borde de arriba del café y sube por encima de la taza */
+  bottom: 80%;
   left: 50%;
   translate: -50% 0;
   display: flex;
@@ -290,20 +434,15 @@ input {
   width: calc(var(--espacio-xs) * 1.5);
   height: var(--espacio-2xl);
   border-radius: var(--radio-completo);
-  background: linear-gradient(to top, transparent, color-mix(in srgb, var(--color-texto) 60%, transparent), transparent);
+  background: linear-gradient(to top, transparent, color-mix(in srgb, var(--color-texto-secundario) 45%, transparent), transparent);
   filter: blur(4px);
   opacity: 0;
-}
-
-[data-aviso="fin"] .reloj {
-  color: var(--color-acento);
 }
 
 [data-aviso="fin"] .taza__vapor span {
   animation: vapor var(--vapor-duracion) ease-out var(--vapor-repeticiones);
 }
 
-/* Cada voluta sale un poco después que la anterior */
 [data-aviso="fin"] .taza__vapor span:nth-child(2) {
   animation-delay: calc(var(--vapor-duracion) / 3);
 }
@@ -312,7 +451,6 @@ input {
   animation-delay: calc(var(--vapor-duracion) / 3 * 2);
 }
 
-/* Sube, ondula un poco a los lados y se deshace, como el vapor de verdad. */
 @keyframes vapor {
   0% {
     opacity: 0;
@@ -331,8 +469,6 @@ input {
   }
 }
 
-/* Con "reducir movimiento" el vapor no se mueve: se queda quieto y visible
-   mientras dure el aviso. Junto con el color y el título, sigue avisando. */
 @media (prefers-reduced-motion: reduce) {
   [data-aviso="fin"] .taza__vapor span {
     animation: none;
@@ -341,130 +477,35 @@ input {
 }
 
 /* ============================================================
-   6. BOTONES
+   10. INTRODUCCIÓN (onboarding)
+   app.js añade las clases .escena-1 … .escena-5 al <dialog> en orden; cada clase
+   hace aparecer su parte y las anteriores se quedan (nada desaparece antes de
+   poder leerse).
    ============================================================ */
 
-/* Móvil: botones apilados, el principal a todo el ancho (fácil de tocar con el pulgar). */
-.controles {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--espacio-sm);
-  width: 100%;
-}
-
-/* Base común a los dos botones: forma de píldora y área táctil mínima. */
-.boton {
-  min-height: var(--tactil-minimo);
-  padding: var(--espacio-xs) var(--espacio-lg);
-  border: var(--borde-grosor) solid transparent;
-  border-radius: var(--radio-completo);
-  cursor: pointer;
-  transition:
-    background-color var(--transicion-rapida),
-    color var(--transicion-rapida),
-    transform var(--transicion-rapida);
-}
-
-/* Pulsado: se "hunde" un poco para confirmar el toque. */
-.boton:active:not(:disabled) {
-  transform: scale(0.98);
-}
-
-.boton:disabled {
-  background-color: var(--color-deshabilitado-fondo);
-  color: var(--color-deshabilitado-texto);
-  border-color: transparent;
-  cursor: not-allowed;
-}
-
-/* Principal: el único botón con color, para que se encuentre sin buscarlo. */
-.boton--principal {
-  background-color: var(--color-acento);
-  color: var(--color-sobre-acento);
-  font-weight: var(--peso-fuerte);
-}
-
-.boton--principal:active:not(:disabled) {
-  background-color: var(--color-acento-pulsado);
-}
-
-/* Secundario: sin relleno, solo borde. Se ve, pero pesa menos que el principal. */
-.boton--secundario {
-  background-color: transparent;
-  border-color: var(--color-borde);
-  color: var(--color-texto);
-}
-
-.boton--secundario:active:not(:disabled) {
-  background-color: var(--color-superficie);
-}
-
-/* Hover solo en dispositivos con ratón: en móvil el hover se "queda pegado"
-   después de tocar, y el botón parecería seguir activo. */
-@media (hover: hover) {
-  .boton--principal:hover:not(:disabled):not(:active) {
-    background-color: var(--color-acento-hover);
-  }
-
-  .boton--secundario:hover:not(:disabled) {
-    background-color: var(--color-superficie);
-  }
-
-  .selector-modo:not(:disabled) input:not(:checked) + label:hover {
-    color: var(--color-texto);
-  }
-
-  .boton-texto:hover {
-    color: var(--color-texto);
-  }
-}
-
-/* ============================================================
-   7. CONTADOR
-   ============================================================ */
-
-/* Lo menos importante de la pantalla: pequeño y en gris. */
-.contador {
-  font-size: var(--texto-pequeno);
-  font-weight: var(--peso-normal);
-  color: var(--color-texto-secundario);
-}
-
-/* ============================================================
-   8. INTRODUCCIÓN (onboarding)
-   Una escena que se construye por pasos, como se prepara un café:
-   se enciende la luz, aparece la taza, se llena (trabajo), cambia a
-   descanso y sale vapor. app.js añade las clases .escena-1 … .escena-5
-   al <dialog> en orden; cada clase hace aparecer su parte y las
-   anteriores se quedan (nada desaparece antes de poder leerse).
-   ============================================================ */
-
-/* El <dialog> ocupa toda la pantalla y es la propia escena. */
+/* El <dialog> ocupa toda la pantalla y es la propia escena: crema claro y liso. */
 .intro {
   width: 100%;
   height: 100%;
   max-width: none;
   max-height: none;
   margin: 0;
-  padding: var(--espacio-xl) var(--espacio-sm);
+  padding: var(--espacio-2xl) var(--espacio-md);
   border: 0;
   overflow-y: auto; /* en móviles muy bajos, se puede desplazar */
 
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: var(--espacio-lg);
+  gap: var(--espacio-xl);
 
-  color: var(--color-texto);
-  /* Fondo de madera (el halo de luz lo pone la propia taza, ver .taza--intro) */
   background-color: var(--color-fondo);
-  background-image: var(--textura-grano);
+  color: var(--color-texto);
   transition: opacity var(--intro-ritmo) ease-in;
 }
 
 /* El foco empieza en el propio dialog (no es un control): no necesita anillo.
-   Con Tab, el foco pasa a "Saltar", que sí lo muestra. */
+   Con Tab, el foco pasa a "Skip", que sí lo muestra. */
 .intro:focus-visible {
   outline: none;
 }
@@ -474,12 +515,11 @@ input {
   display: none;
 }
 
-/* Lo que queda detrás del dialog: el mismo fondo, para que no se vea la app aún. */
 .intro::backdrop {
   background-color: var(--color-fondo);
 }
 
-/* Al cerrar: la escena se desvanece y la app se construye después (ver sección 9). */
+/* Al cerrar: la escena se desvanece y la app se construye después. */
 .intro.saliendo {
   opacity: 0;
 }
@@ -487,39 +527,31 @@ input {
 .intro__saltar {
   position: absolute;
   top: var(--espacio-sm);
-  right: var(--espacio-sm);
+  right: var(--espacio-md);
 }
 
-/* Taza de la introducción: algo más pequeña, para dejar sitio al texto.
-   Su tercera sombra es el halo de luz: una sombra enorme y muy difuminada del
-   color de la lámpara. Al ser de la taza, siempre queda centrado en ella.
-   Empieza apagado (tamaño 0) y "se enciende" en la escena 1. */
 .taza--intro {
   --taza-tamano: var(--taza-tamano-intro);
 
   opacity: 0;
   scale: 0.9;
-  box-shadow:
-    0 0 0 var(--platillo-ancho) var(--color-platillo),
-    var(--sombra-taza),
-    0 0 0 0 var(--color-resplandor);
   transition:
     opacity calc(var(--intro-ritmo) * 1.5) ease-out,
-    scale calc(var(--intro-ritmo) * 1.5) ease-out,
-    box-shadow calc(var(--intro-ritmo) * 3) ease-out;
+    scale calc(var(--intro-ritmo) * 1.5) ease-out;
 }
 
 .taza--intro .reloj {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
   font-size: calc(var(--taza-tamano) * 0.24);
+  color: var(--color-sobre-espresso);
 }
 
 .escena-1 .taza--intro {
   opacity: 1;
   scale: 1;
-  box-shadow:
-    0 0 0 var(--platillo-ancho) var(--color-platillo),
-    var(--sombra-taza),
-    0 0 var(--resplandor-tamano) var(--resplandor-tamano) var(--color-resplandor);
 }
 
 /* Bloque de texto: alineado a la izquierda, con un ancho de lectura cómodo. */
@@ -530,8 +562,8 @@ input {
 }
 
 .intro__titulo {
-  font-family: var(--fuente-rotulo);
-  font-size: var(--texto-titulo);
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-titulo-grande);
   font-weight: var(--peso-normal);
   line-height: var(--interlineado-titulo);
 }
@@ -543,8 +575,8 @@ input {
   list-style: none;
 }
 
-/* Cada paso lleva un punto del color de su modo: caramelo para trabajar,
-   azul para descansar y crema para el resto. El color refuerza el texto. */
+/* Cada paso lleva un punto del color de su modo: caramelo para Focus,
+   salvia para Break y neutro para el resto. El color refuerza el texto. */
 .intro__paso {
   position: relative;
   padding-left: var(--espacio-md);
@@ -554,7 +586,7 @@ input {
   content: "";
   position: absolute;
   left: 0;
-  top: calc((1lh - var(--tamano-punto)) / 2); /* centrado en la primera línea (1lh = alto de línea) */
+  top: calc((1lh - var(--tamano-punto)) / 2); /* centrado en la primera línea */
   width: var(--tamano-punto);
   height: var(--tamano-punto);
   border-radius: 50%;
@@ -590,16 +622,14 @@ input {
   translate: 0 0;
 }
 
-/* El título entra un poco antes que su paso, como en una cascada. */
 .escena-2 .intro__paso:nth-child(1) {
   transition-delay: calc(var(--intro-ritmo) * 0.5);
 }
 
-/* Empezar no se puede enfocar hasta que se ve (visibility), para que el foco
+/* "Let's brew" no se puede enfocar hasta que se ve (visibility), para que el foco
    del teclado nunca esté en algo invisible. */
 .intro__empezar {
   justify-self: start;
-  min-width: calc(var(--espacio-2xl) * 3);
   visibility: hidden;
 }
 
@@ -608,25 +638,30 @@ input {
 }
 
 /* ============================================================
-   9. ENTRADA DE LA APP
-   Al cerrar la introducción, la pantalla se construye en cascada
-   alrededor de la taza: primero la taza, luego lo demás.
+   11. ENTRADA DE LA APP
+   Al cerrar la introducción, la pantalla se construye en cascada.
    ============================================================ */
 
 [data-entrada] .cabecera,
+[data-entrada] .etiqueta,
+[data-entrada] .titulo-modo,
 [data-entrada] .selector-modo,
-[data-entrada] .taza,
+[data-entrada] .reloj,
+[data-entrada] .temporizador__ilustracion,
 [data-entrada] .controles,
 [data-entrada] .contador {
   animation: entrar calc(var(--intro-ritmo) * 1.5) ease-out backwards;
   animation-delay: calc(var(--intro-ritmo) * var(--orden) * 0.4);
 }
 
-[data-entrada] .taza       { --orden: 0; }
-[data-entrada] .selector-modo { --orden: 1; }
-[data-entrada] .controles  { --orden: 2; }
-[data-entrada] .contador   { --orden: 3; }
-[data-entrada] .cabecera   { --orden: 4; }
+[data-entrada] .etiqueta,
+[data-entrada] .titulo-modo,
+[data-entrada] .selector-modo,
+[data-entrada] .reloj                     { --orden: 0; }
+[data-entrada] .temporizador__ilustracion { --orden: 1; }
+[data-entrada] .controles,
+[data-entrada] .contador                  { --orden: 2; }
+[data-entrada] .cabecera                  { --orden: 3; }
 
 @keyframes entrar {
   from {
@@ -635,59 +670,54 @@ input {
   }
 }
 
-/* La taza no sube: crece un poco, como si se posara en la mesa. */
-[data-entrada] .taza {
-  animation-name: entrar-taza;
-}
-
-@keyframes entrar-taza {
-  from {
-    opacity: 0;
-    scale: 0.92;
-  }
-}
-
 /* ============================================================
-   10. PANTALLAS ANCHAS (desde 40rem = 640px)
-   Un solo breakpoint: el reloj ya es fluido gracias a clamp().
-   (Las media queries no admiten variables CSS, por eso 40rem va escrito aquí.)
+   12. PANTALLAS ANCHAS
+   (Las media queries no admiten variables CSS, por eso los anchos van escritos aquí.)
    ============================================================ */
 
+/* Desde 40rem (640px): caben los enlaces de la cabecera y la intro va en dos columnas. */
 @media (min-width: 40rem) {
   .cabecera {
     padding: var(--espacio-md) var(--espacio-lg);
   }
 
-  .temporizador {
-    gap: var(--espacio-xl);
+  .cabecera__nav {
+    display: flex;
   }
 
-  /* Hay sitio: los botones van en fila, como en el wireframe de escritorio. */
-  .controles {
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-  }
-
-  /* El principal sigue siendo el más grande, aunque ya no ocupe todo el ancho. */
-  .boton--principal {
-    min-width: calc(var(--espacio-2xl) * 3); /* 192px */
-  }
-
-  /* Introducción: la taza a la izquierda, más grande (hay sitio), y el texto a la derecha. */
-  .taza--intro {
-    --taza-tamano: var(--taza-tamano-intro-ancha);
+  .pagina {
+    padding-inline: var(--espacio-lg);
   }
 
   .intro {
     grid-template-columns: auto minmax(0, var(--ancho-lectura));
     justify-content: center;
     align-items: center;
-    gap: var(--espacio-2xl);
+    gap: var(--espacio-3xl);
+  }
+
+  .taza--intro {
+    --taza-tamano: var(--taza-tamano-intro-ancha);
   }
 
   .intro__saltar {
     top: var(--espacio-md);
     right: var(--espacio-lg);
+  }
+}
+
+/* Desde 60rem (960px): el temporizador en dos columnas, texto a la izquierda
+   e ilustración a la derecha, con mucho aire. */
+@media (min-width: 60rem) {
+  .temporizador {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--espacio-3xl);
+    padding-block: var(--espacio-2xl);
+  }
+
+  .temporizador__ilustracion {
+    order: 0;
   }
 }

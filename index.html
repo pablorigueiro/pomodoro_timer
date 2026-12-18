@@ -9,10 +9,10 @@
        y deja un error 404 en la consola. -->
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <!-- Fuentes (Google Fonts), solo los pesos que se usan:
-       Young Serif (rótulo: título y reloj) y Nunito 400/500/700 (interfaz) -->
+       Cormorant Garamond 400 y su cursiva (títulos y reloj) y Jost 400/500 (interfaz) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;700&family=Young+Serif&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Jost:wght@400;500&display=swap">
 
   <!-- Primero los tokens (variables) y después los estilos que los usan -->
   <link rel="stylesheet" href="css/tokens.css">
@@ -21,49 +21,73 @@
 <!-- data-modo: lo usa tokens.css para cambiar el color de acento (trabajo / descanso).
      data-estado: inicial | corriendo | pausado. Lo cambiará app.js y lo usará styles.css. -->
 <body data-modo="trabajo" data-estado="inicial">
-  <!-- Cabecera discreta: el nombre de la app y un botón para volver a ver la introducción
-       (los ajustes están fuera del MVP) -->
+  <!-- Cabecera mínima: punto de color y nombre a la izquierda; a la derecha, enlaces
+       a las secciones y el botón para volver a ver la introducción.
+       (Los ajustes están fuera del MVP.) -->
   <header class="cabecera">
-    <h1 class="cabecera__titulo">Pomodoro Timer</h1>
-    <button type="button" class="boton-texto" id="boton-intro">How it works</button>
+    <h1 class="cabecera__titulo">
+      <span class="cabecera__punto" aria-hidden="true"></span>Pomodoro Timer
+    </h1>
+    <div class="cabecera__acciones">
+      <nav class="cabecera__nav" aria-label="Sections">
+        <a class="enlace-etiqueta" href="#temporizador">Timer</a>
+      </nav>
+      <button type="button" class="enlace-etiqueta" id="boton-intro">How it works</button>
+    </div>
   </header>
 
-  <main class="temporizador">
-    <!-- Selector de modo: radios nativos dentro de un fieldset.
-         "Elige una opción de dos" es justo lo que es un grupo de radios.
-         app.js pondrá disabled en el fieldset mientras el reloj corre. -->
-    <fieldset class="selector-modo" id="selector-modo">
-      <legend class="solo-lector">Mode</legend>
+  <main class="pagina">
+    <!-- El temporizador: en escritorio, dos columnas (texto y controles a la izquierda,
+         ilustración a la derecha); en móvil, la ilustración arriba. -->
+    <section class="temporizador" id="temporizador" aria-labelledby="titulo-modo">
+      <div class="temporizador__texto">
+        <!-- Etiqueta tipo carta. El texto va en minúsculas y el CSS lo pone en
+             mayúsculas: así los lectores de pantalla no lo deletrean. -->
+        <p class="etiqueta" id="etiqueta-sesion">Session 1 · Focus</p>
 
-      <input type="radio" name="modo" id="modo-trabajo" value="trabajo" checked>
-      <label for="modo-trabajo">Focus</label>
+        <!-- Título del modo: una palabra en romana y otra en cursiva. app.js lo cambia. -->
+        <h2 class="titulo-modo" id="titulo-modo">
+          <span id="titulo-modo-romana">Deep</span>
+          <span class="cursiva" id="titulo-modo-cursiva">focus</span>
+        </h2>
 
-      <input type="radio" name="modo" id="modo-descanso" value="descanso">
-      <label for="modo-descanso">Break</label>
-    </fieldset>
+        <!-- Selector de modo: radios nativos dentro de un fieldset.
+             "Elige una opción de dos" es justo lo que es un grupo de radios.
+             app.js pondrá disabled en el fieldset mientras el reloj corre. -->
+        <fieldset class="selector-modo" id="selector-modo">
+          <legend class="solo-lector">Mode</legend>
 
-    <!-- La taza, vista desde arriba, con el reloj dentro.
-         Su aro de crema se llena con el tiempo transcurrido: app.js le pasa --progreso (de 0 a 1).
-         Es un div porque solo agrupa y decora; lo que importa (el tiempo) está en <time>. -->
-    <div class="taza" id="taza">
-      <!-- Vapor: solo decoración (aria-hidden). Sale al terminar un ciclo. -->
-      <div class="taza__vapor" aria-hidden="true">
-        <span></span><span></span><span></span>
+          <input type="radio" name="modo" id="modo-trabajo" value="trabajo" checked>
+          <label for="modo-trabajo">Focus</label>
+
+          <input type="radio" name="modo" id="modo-descanso" value="descanso">
+          <label for="modo-descanso">Break</label>
+        </fieldset>
+
+        <!-- Reloj: <time> con una duración (PT25M = 25 minutos) en formato máquina.
+             role="timer" no se anuncia solo (es aria-live="off"), así que no se lee cada segundo. -->
+        <time class="reloj" id="reloj" role="timer" datetime="PT25M">25:00</time>
+
+        <!-- Controles: botones nativos (foco, Enter y Espacio vienen de serie) -->
+        <div class="controles">
+          <button type="button" class="boton boton--principal" id="boton-principal">Start</button>
+          <button type="button" class="boton boton--secundario" id="boton-reiniciar" disabled>Reset</button>
+        </div>
+
+        <!-- Contador de pomodoros de la sesión -->
+        <p class="contador">Pomodoros brewed today: <span id="contador">0</span></p>
       </div>
 
-      <!-- Reloj: <time> con una duración (PT25M = 25 minutos) en formato máquina.
-           role="timer" no se anuncia solo (es aria-live="off"), así que no se lee cada segundo. -->
-      <time class="reloj" id="reloj" role="timer" datetime="PT25M">25:00</time>
-    </div>
-
-    <!-- Controles: botones nativos (foco, Enter y Espacio vienen de serie) -->
-    <div class="controles">
-      <button type="button" class="boton boton--principal" id="boton-principal">Start</button>
-      <button type="button" class="boton boton--secundario" id="boton-reiniciar" disabled>Reset</button>
-    </div>
-
-    <!-- Contador de pomodoros de la sesión -->
-    <p class="contador">Pomodoros brewed today: <span id="contador">0</span></p>
+      <!-- Ilustración: solo decora (aria-hidden). Lo que importa, el tiempo, está en <time>.
+           app.js le pasa --progreso (de 0 a 1) con el tiempo transcurrido. -->
+      <div class="temporizador__ilustracion" aria-hidden="true">
+        <div class="taza" id="taza">
+          <div class="taza__vapor">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- Región viva: está vacía al cargar. app.js escribe aquí solo los avisos importantes
          (fin de ciclo, cambio de modo) y el lector de pantalla los lee una vez. -->
@@ -78,7 +102,7 @@
          meterlo en el orden de Tab): el lector de pantalla anuncia su título, y "Skip"
          no aparece marcado sin motivo. -->
     <dialog class="intro" id="intro" aria-labelledby="intro-titulo" tabindex="-1">
-      <button type="button" class="boton-texto intro__saltar" id="intro-saltar">Skip</button>
+      <button type="button" class="enlace-etiqueta intro__saltar" id="intro-saltar">Skip</button>
 
       <!-- La taza de la introducción: solo ilustra (aria-hidden), no es el temporizador.
            Los números cuentan solos; un lector de pantalla no debe leerlos. -->

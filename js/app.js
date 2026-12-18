@@ -27,6 +27,12 @@ const NOMBRES_MODO = {
   descanso: 'Break',
 };
 
+// Título de cada modo: una palabra en romana y otra en cursiva ("Deep focus").
+const TITULOS_MODO = {
+  trabajo: ['Deep', 'focus'],
+  descanso: ['Slow', 'break'],
+};
+
 // Texto del botón principal en cada estado (tabla de estados de los wireframes).
 const TEXTO_BOTON_PRINCIPAL = {
   inicial: 'Start',
@@ -55,6 +61,9 @@ const elementos = {
   radiosModo: document.querySelectorAll('input[name="modo"]'),
   reloj: document.getElementById('reloj'),
   taza: document.getElementById('taza'),
+  etiquetaSesion: document.getElementById('etiqueta-sesion'),
+  tituloRomana: document.getElementById('titulo-modo-romana'),
+  tituloCursiva: document.getElementById('titulo-modo-cursiva'),
   botonPrincipal: document.getElementById('boton-principal'),
   botonReiniciar: document.getElementById('boton-reiniciar'),
   contador: document.getElementById('contador'),
@@ -158,6 +167,12 @@ function pintar() {
   }
 
   elementos.contador.textContent = estado.completados;
+
+  // Etiqueta tipo carta: en qué sesión vas. En Focus es la siguiente por terminar;
+  // en Break, la que acabas de terminar.
+  const numeroSesion = estado.modo === 'trabajo' ? estado.completados + 1 : Math.max(1, estado.completados);
+  elementos.etiquetaSesion.textContent = `Session ${numeroSesion} · ${NOMBRES_MODO[estado.modo]}`;
+  [elementos.tituloRomana.textContent, elementos.tituloCursiva.textContent] = TITULOS_MODO[estado.modo];
 
   // Radio marcado = modo actual. Hace falta porque el modo también cambia solo
   // al terminar un ciclo, y porque Firefox recuerda el radio marcado al recargar.
