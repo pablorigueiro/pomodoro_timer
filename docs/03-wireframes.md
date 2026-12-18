@@ -5,6 +5,9 @@ Antes de diseñar colores, se define **qué pasa** y **dónde va cada cosa**, en
 
 ## 1. Flujo de usuario
 
+0. **Solo la primera vez:** una introducción animada presenta el método en tres pasos
+   (ver [04-sistema-visual.md](04-sistema-visual.md), sección 6). Se puede saltar en cualquier
+   momento y volver a ver con "Cómo funciona".
 1. Entra en la página y ve **25:00** en modo **Trabajo**.
 2. Pulsa **Iniciar** y empieza la cuenta atrás.
 3. Durante la cuenta puede **pausar**, **continuar** o **reiniciar**.
@@ -133,3 +136,4 @@ en escritorio que **quitar** cosas. Además, en CSS los estilos base sirven para
 | ¿Cambiar de modo con el reloj corriendo? | Desactivado: hay que pausar antes | Prevención de errores |
 | Contador "X de 4" | "Pomodoros completados: X" en v1 | El ciclo de 4 está fuera del MVP |
 | Icono de ajustes | Oculto en v1 | No mostrar botones que no hacen nada |
+| ¿Explicar el método? | Introducción animada solo en la primera visita, con "Saltar" siempre visible y "Cómo funciona" en la cabecera | Ayuda a quien no conoce la técnica Pomodoro sin estorbar a quien ya la conoce |

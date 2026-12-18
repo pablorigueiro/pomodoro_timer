@@ -343,7 +343,175 @@ function tocarNota(frecuencia, cuando, duracion) {
 }
 
 // ============================================================
-// 8. EVENTOS
+// 8. INTRODUCCIÓN (onboarding)
+// Una escena que se construye por pasos. El CSS hace aparecer cada parte
+// según la clase .escena-N del <dialog>; aquí solo se decide CUÁNDO pasa
+// cada cosa y se hace contar el reloj de la taza.
+// ============================================================
+
+const intro = {
+  dialogo: document.getElementById('intro'),
+  taza: document.getElementById('intro-taza'),
+  reloj: document.getElementById('intro-reloj'),
+  botonSaltar: document.getElementById('intro-saltar'),
+  botonEmpezar: document.getElementById('intro-empezar'),
+  botonAbrir: document.getElementById('boton-intro'),
+  temporizadores: [],   // ids de setTimeout de la escena, para poder cancelarlos
+  idAnimacion: null,    // id de requestAnimationFrame del reloj que cuenta
+  primeraVez: false,    // si se abrió sola al cargar (decide adónde va el foco al cerrar)
+  cerrando: false,
+};
+
+const CLAVE_INTRO_VISTA = 'pomodoro:intro-vista';
+const NUMERO_ESCENAS = 5;
+
+// localStorage guarda datos en el navegador entre visitas. Va dentro de try
+// porque algunos navegadores lo bloquean (p. ej. ciertos modos privados).
+function introYaVista() {
+  try {
+    return localStorage.getItem(CLAVE_INTRO_VISTA) === 'si';
+  } catch {
+    return false;
+  }
+}
+
+function marcarIntroVista() {
+  try {
+    localStorage.setItem(CLAVE_INTRO_VISTA, 'si');
+  } catch {
+    // Si no se puede guardar, la introducción volverá a salir la próxima vez. No pasa nada.
+  }
+}
+
+// El ritmo de la escena se define en tokens.css (--intro-ritmo) y se lee aquí,
+// para que CSS y JavaScript vayan a la vez. Con "reducir movimiento" vale 0.
+function ritmoIntroMs() {
+  const valor = getComputedStyle(document.documentElement).getPropertyValue('--intro-ritmo').trim();
+  const numero = parseFloat(valor) || 0;
+  return valor.endsWith('ms') ? numero : numero * 1000;
+}
+
+function programarIntro(funcion, retrasoMs) {
+  intro.temporizadores.push(setTimeout(funcion, retrasoMs));
+}
+
+function mostrarEscena(numero) {
+  intro.dialogo.classList.add(`escena-${numero}`);
+}
+
+// Pone la taza de la introducción en un modo, con su color y el reloj a cero.
+function prepararTazaIntro(modo) {
+  intro.taza.dataset.modo = modo;
+  intro.taza.dataset.estado = 'corriendo'; // reloj del color del modo
+  delete intro.taza.dataset.aviso;
+  intro.taza.style.setProperty('--progreso', 0);
+  intro.reloj.textContent = formatearMMSS(0);
+}
+
+// El reloj de la taza cuenta de 00:00 hasta segundosFinales mientras el aro se llena.
+// Empieza rápido y frena al final (como el marcador del vídeo de referencia).
+function contarIntro(modo, segundosFinales, duracionMs) {
+  prepararTazaIntro(modo);
+  cancelAnimationFrame(intro.idAnimacion);
+  const inicio = performance.now();
+
+  function fotograma(momento) {
+    const avance = Math.min(1, (momento - inicio) / duracionMs);
+    const suavizado = 1 - (1 - avance) ** 3; // "ease-out": frena al final
+    intro.reloj.textContent = formatearMMSS(Math.round(suavizado * segundosFinales));
+    intro.taza.style.setProperty('--progreso', suavizado);
+    if (avance < 1) {
+      intro.idAnimacion = requestAnimationFrame(fotograma);
+    }
+  }
+  intro.idAnimacion = requestAnimationFrame(fotograma);
+}
+
+// Estado final de la escena: lo que se ve al terminar (o de golpe, sin animación).
+function mostrarFinalIntro() {
+  for (let n = 1; n <= NUMERO_ESCENAS; n++) mostrarEscena(n);
+  prepararTazaIntro('descanso');
+  intro.reloj.textContent = formatearMMSS(5 * 60);
+  intro.taza.style.setProperty('--progreso', 1);
+  intro.taza.dataset.aviso = 'fin';
+}
+
+function abrirIntro({ primeraVez = false } = {}) {
+  if (intro.dialogo.open) return;
+  intro.primeraVez = primeraVez;
+  intro.cerrando = false;
+  limpiarIntro();
+  prepararTazaIntro('trabajo');
+  intro.dialogo.showModal();
+  // El navegador enfocaría "Saltar" (el primer botón). Empezamos en el propio dialog.
+  intro.dialogo.focus();
+
+  const r = ritmoIntroMs();
+  if (r === 0) {
+    mostrarFinalIntro(); // "reducir movimiento": todo visible y quieto desde el principio
+    return;
+  }
+
+  // Guion de la escena, medido en "pasos" del ritmo (r = 0.6 s → unos 6 s en total):
+  programarIntro(() => mostrarEscena(1), 50);                     // se enciende la luz y aparece la taza
+  programarIntro(() => {                                          // trabajo: cuenta hasta 25:00
+    mostrarEscena(2);
+    contarIntro('trabajo', 25 * 60, r * 3);
+  }, r * 1.5);
+  programarIntro(() => {                                          // descanso: cuenta hasta 05:00
+    mostrarEscena(3);
+    contarIntro('descanso', 5 * 60, r * 2.5);
+  }, r * 5);
+  programarIntro(() => {                                          // sale vapor: "tu café está listo"
+    mostrarEscena(4);
+    intro.taza.dataset.aviso = 'fin';
+  }, r * 8);
+  programarIntro(() => mostrarEscena(5), r * 9.5);                // aparece "Empezar"
+}
+
+// Cancela lo pendiente y deja el dialog como nuevo (sin escenas).
+function limpiarIntro() {
+  intro.temporizadores.forEach(clearTimeout);
+  intro.temporizadores = [];
+  cancelAnimationFrame(intro.idAnimacion);
+  intro.dialogo.classList.remove('saliendo');
+  for (let n = 1; n <= NUMERO_ESCENAS; n++) {
+    intro.dialogo.classList.remove(`escena-${n}`);
+  }
+}
+
+// Saltar, Empezar y Esc hacen lo mismo: la escena se desvanece y la app se construye.
+function cerrarIntro() {
+  if (!intro.dialogo.open || intro.cerrando) return;
+  intro.cerrando = true;
+  marcarIntroVista();
+
+  const r = ritmoIntroMs();
+  intro.dialogo.classList.add('saliendo');
+  setTimeout(() => {
+    intro.dialogo.close();
+    construirApp(r);
+  }, r);
+}
+
+// Entrada en cascada de la app (ver sección 9 de styles.css).
+function construirApp(r) {
+  // La primera vez, el foco va directo a Iniciar: se puede empezar pulsando Enter.
+  // Si se abrió con "Cómo funciona", el navegador devuelve el foco a ese botón.
+  if (intro.primeraVez) {
+    elementos.botonPrincipal.focus();
+  }
+  if (r === 0) return;
+
+  document.body.dataset.entrada = '';
+  // Se quita al terminar, para que no se repita al cambiar algo de la página.
+  setTimeout(() => {
+    delete document.body.dataset.entrada;
+  }, r * 3.5);
+}
+
+// ============================================================
+// 9. EVENTOS
 // ============================================================
 
 elementos.botonPrincipal.addEventListener('click', () => {
@@ -367,9 +535,31 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) comprobarReloj();
 });
 
+intro.botonAbrir.addEventListener('click', () => abrirIntro());
+intro.botonSaltar.addEventListener('click', cerrarIntro);
+intro.botonEmpezar.addEventListener('click', cerrarIntro);
+
+// Esc lanza 'cancel'. Lo cancelamos para cerrar con nuestra animación.
+intro.dialogo.addEventListener('cancel', (evento) => {
+  evento.preventDefault();
+  cerrarIntro();
+});
+
+// Si el dialog se cierra por otra vía (algunos navegadores fuerzan el cierre
+// con un segundo Esc), se limpia igual.
+intro.dialogo.addEventListener('close', () => {
+  limpiarIntro();
+  intro.cerrando = false;
+});
+
 // ============================================================
-// 9. ARRANQUE
+// 10. ARRANQUE
 // ============================================================
 
 // Pone la pantalla de acuerdo con el estado inicial (título de la pestaña incluido).
 pintar();
+
+// La primera vez que se abre la página, se presenta la app.
+if (!introYaVista()) {
+  abrirIntro({ primeraVez: true });
+}

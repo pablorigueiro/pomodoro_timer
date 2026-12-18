@@ -181,3 +181,39 @@ sombra sólida alrededor; el asa es un pseudoelemento (`::after`); y el aro de p
 - *Movimiento:* el vapor es el único movimiento que no provoca la persona, y solo aparece al
   terminar un ciclo. Con "reducir movimiento" activado no se mueve: se queda quieto y visible
   mientras dura el aviso, y las transiciones duran 0 ms.
+
+---
+
+## 6. Introducción (onboarding)
+
+**Referencia:** un vídeo de Dribbble en el que la pantalla se vacía, un halo de luz crece, el
+indicador central se construye mientras su número sube contando, y después el resto de la
+interfaz aparece en cascada a su alrededor. Se adaptó a la cafetería: **"se prepara tu café"**.
+
+Es un `<dialog>` a pantalla completa. Todo se mide en pasos de `--intro-ritmo` (0,6 s), así que
+cambiar ese único valor acelera o frena la escena entera. `app.js` lee la misma variable.
+
+| Momento | Pasos | Qué pasa |
+|---------|-------|----------|
+| 0 s | 0 | Se enciende la luz: un halo cálido crece tras la taza y la taza aparece. |
+| 0,9 s | 1,5 | Entra el título. La taza cuenta de 00:00 a **25:00** en caramelo y su aro se llena. Entra el paso "Trabaja 25 minutos". |
+| 3 s | 5 | La taza pasa a **azul porcelana** y cuenta hasta **05:00**. Entra el paso "Descansa 5 minutos". |
+| 4,8 s | 8 | **Sale vapor.** Entra el paso "Cada bloque suma un pomodoro". |
+| 5,7 s | 9,5 | Aparece el botón **Empezar**. |
+| Al pulsar Empezar | — | La escena se desvanece, queda la madera vacía y la app se construye en cascada: taza, selector, botones, contador y cabecera. |
+
+- **Por qué la taza cuenta:** es el equivalente del número que sube en la referencia, pero
+  además enseña el método. Se ve en acción lo que dura cada parte.
+- **Nada desaparece antes de poder leerse:** los textos se acumulan, no se sustituyen. Así
+  nadie se queda sin leer un paso por leer despacio.
+- **Siempre se puede salir:** "Saltar" está visible desde el principio, y también funciona Esc.
+- **Teclado y lector de pantalla:** el `<dialog>` modal mantiene el foco dentro y oculta la
+  app de detrás.
+  - El foco empieza en el propio dialog, así que se anuncia su título.
+  - "Empezar" no se puede enfocar hasta que se ve.
+  - Al cerrar, el foco va a "Iniciar".
+- **Reducir movimiento:** la escena aparece completa y quieta, y "Empezar" cierra al instante.
+- **Solo la primera vez:** se recuerda en `localStorage`. "Cómo funciona", en la cabecera, la
+  vuelve a abrir.
+- **Contraste:** el halo (`--color-resplandor`, caramelo al 22 %) aclara el fondo hasta
+  `#543D2B`. Sobre él, el texto da 8.42:1 y el secundario 5.32:1.

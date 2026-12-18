@@ -13,8 +13,9 @@ Hay dos tipos de pruebas:
 ### Página de pruebas (cualquier navegador)
 
 [`tests/pruebas.html`](../tests/pruebas.html) carga la app real dentro de un marco, pulsa sus
-botones y comprueba **50 puntos** de la lógica: estados, cuenta atrás, pausa, reinicio, fin de
-ciclo, contador, sonido (que se crean las notas) y casos límite.
+botones y comprueba **63 puntos** de la lógica: estados, cuenta atrás, pausa, reinicio, fin de
+ciclo, contador, sonido (que se crean las notas), casos límite y la introducción (se abre la
+primera vez, cuenta, se cierra con Empezar o Saltar, se recuerda y se reabre con "Cómo funciona").
 
 - **Cómo se usa:** con el servidor local en marcha (`python3 -m http.server 8000`), abre
   <http://localhost:8000/tests/pruebas.html>. Tarda unos 15 segundos y muestra
@@ -72,6 +73,11 @@ Fecha: 17/12/2026, repetidas el 18/12/2026 tras el rediseño "Cafetería" · Nav
 | Funciona en Chrome, Firefox y Safari | Chrome ✅ | ⬜ Firefox y Safari |
 | Sin errores en la consola | Puppeteer: consola vacía en local y en la web publicada, tras arreglar el favicon (ver sección 4) | ✅ |
 | Publicado en GitHub Pages | La web publicada carga la última versión | ✅ |
+| **Extra: introducción** | | |
+| Se abre la primera vez, se puede saltar y se recuerda | Página de pruebas | ✅ |
+| Teclado: foco dentro del dialog, Tab a Saltar con anillo, Esc cierra, foco a Iniciar al salir | Puppeteer | ✅ |
+| Con "reducir movimiento" aparece completa y quieta | Puppeteer | ✅ |
+| Validador y auditoría de accesibilidad (abierta y cerrada) | html-validate + AccessLint | ✅ |
 
 ## 3. Pruebas manuales pendientes
 
@@ -109,12 +115,19 @@ valor antes de hacer commit.**
 - [ ] El selector se anuncia como "Modo, grupo" y la opción como "Trabajo, botón de opción, seleccionado, 1 de 2".
 - [ ] Al pulsar Iniciar se oye el nuevo texto "Pausar". Si no se oye, añadir un aviso en `#anuncio`.
 - [ ] Al terminar un ciclo se lee "Fin del bloque de trabajo. Llevas 1 pomodoro…".
+- [ ] Al abrirse la introducción se anuncia su título, y los números de la taza **no** se leen
+  mientras cuentan.
+
+### Introducción
+- [ ] El ritmo se siente agradable, ni lento ni apresurado. Si no, se ajusta `--intro-ritmo`.
+- [ ] En el móvil se lee todo sin desplazarse.
 
 ## 4. Fallos encontrados y arreglados
 
 | Fallo | Causa | Arreglo |
 |---|---|---|
 | Error 404 en la consola (local y publicada) | La página no tenía icono, y el navegador lo buscaba por su cuenta en `/favicon.ico` | Icono propio en `assets/icons/favicon.svg`, enlazado en el `<head>` |
+| La introducción daba un aviso de "contenido fuera de una región" | El `<dialog>` estaba fuera de `<main>` | Movido dentro de `<main>` |
 | El icono de la pestaña no se veía | Su comentario incluía nombres de variables con `--`, que no se permiten dentro de un comentario XML: el SVG quedaba inválido sin dar ningún error | Comentario reescrito sin `--` y SVG comprobado con `xmllint` |
 
 ## 5. Limitaciones conocidas (aceptadas para el MVP)

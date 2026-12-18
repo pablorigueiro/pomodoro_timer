@@ -23,7 +23,9 @@
 /* Quitamos los márgenes por defecto; los espacios los ponemos con la escala de tokens. */
 body,
 h1,
+h2,
 p,
+ol,
 fieldset {
   margin: 0;
 }
@@ -83,7 +85,28 @@ input {
    ============================================================ */
 
 .cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-sm);
   padding: var(--espacio-sm);
+}
+
+/* Botón de texto: para acciones secundarias que no deben competir con nada
+   ("Cómo funciona", "Saltar"). Subrayado, para que se vea que se puede pulsar
+   aunque no tenga forma de botón. Mantiene el área táctil mínima. */
+.boton-texto {
+  min-height: var(--tactil-minimo);
+  padding-inline: var(--espacio-xs);
+  border: 0;
+  border-radius: var(--radio-pequeno);
+  background: none;
+  color: var(--color-texto-secundario);
+  text-decoration: underline;
+  text-underline-offset: var(--subrayado-separacion);
+  white-space: nowrap; /* "Cómo funciona" en una sola línea */
+  cursor: pointer;
+  transition: color var(--transicion-rapida);
 }
 
 /* Discreta: tamaño de título y tono secundario para no competir con la taza,
@@ -391,6 +414,10 @@ input {
   .selector-modo:not(:disabled) input:not(:checked) + label:hover {
     color: var(--color-texto);
   }
+
+  .boton-texto:hover {
+    color: var(--color-texto);
+  }
 }
 
 /* ============================================================
@@ -405,7 +432,223 @@ input {
 }
 
 /* ============================================================
-   8. PANTALLAS ANCHAS (desde 40rem = 640px)
+   8. INTRODUCCIÓN (onboarding)
+   Una escena que se construye por pasos, como se prepara un café:
+   se enciende la luz, aparece la taza, se llena (trabajo), cambia a
+   descanso y sale vapor. app.js añade las clases .escena-1 … .escena-5
+   al <dialog> en orden; cada clase hace aparecer su parte y las
+   anteriores se quedan (nada desaparece antes de poder leerse).
+   ============================================================ */
+
+/* El <dialog> ocupa toda la pantalla y es la propia escena. */
+.intro {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--espacio-xl) var(--espacio-sm);
+  border: 0;
+  overflow-y: auto; /* en móviles muy bajos, se puede desplazar */
+
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--espacio-lg);
+
+  color: var(--color-texto);
+  /* Fondo de madera (el halo de luz lo pone la propia taza, ver .taza--intro) */
+  background-color: var(--color-fondo);
+  background-image: var(--textura-grano);
+  transition: opacity var(--intro-ritmo) ease-in;
+}
+
+/* El foco empieza en el propio dialog (no es un control): no necesita anillo.
+   Con Tab, el foco pasa a "Saltar", que sí lo muestra. */
+.intro:focus-visible {
+  outline: none;
+}
+
+/* Sin [open] el navegador oculta el dialog; nuestro display: grid no debe impedirlo. */
+.intro:not([open]) {
+  display: none;
+}
+
+/* Lo que queda detrás del dialog: el mismo fondo, para que no se vea la app aún. */
+.intro::backdrop {
+  background-color: var(--color-fondo);
+}
+
+/* Al cerrar: la escena se desvanece y la app se construye después (ver sección 9). */
+.intro.saliendo {
+  opacity: 0;
+}
+
+.intro__saltar {
+  position: absolute;
+  top: var(--espacio-sm);
+  right: var(--espacio-sm);
+}
+
+/* Taza de la introducción: algo más pequeña, para dejar sitio al texto.
+   Su tercera sombra es el halo de luz: una sombra enorme y muy difuminada del
+   color de la lámpara. Al ser de la taza, siempre queda centrado en ella.
+   Empieza apagado (tamaño 0) y "se enciende" en la escena 1. */
+.taza--intro {
+  --taza-tamano: var(--taza-tamano-intro);
+
+  opacity: 0;
+  scale: 0.9;
+  box-shadow:
+    0 0 0 var(--platillo-ancho) var(--color-platillo),
+    var(--sombra-taza),
+    0 0 0 0 var(--color-resplandor);
+  transition:
+    opacity calc(var(--intro-ritmo) * 1.5) ease-out,
+    scale calc(var(--intro-ritmo) * 1.5) ease-out,
+    box-shadow calc(var(--intro-ritmo) * 3) ease-out;
+}
+
+.taza--intro .reloj {
+  font-size: calc(var(--taza-tamano) * 0.24);
+}
+
+.escena-1 .taza--intro {
+  opacity: 1;
+  scale: 1;
+  box-shadow:
+    0 0 0 var(--platillo-ancho) var(--color-platillo),
+    var(--sombra-taza),
+    0 0 var(--resplandor-tamano) var(--resplandor-tamano) var(--color-resplandor);
+}
+
+/* Bloque de texto: alineado a la izquierda, con un ancho de lectura cómodo. */
+.intro__texto {
+  display: grid;
+  gap: var(--espacio-md);
+  max-width: var(--ancho-lectura);
+}
+
+.intro__titulo {
+  font-family: var(--fuente-rotulo);
+  font-size: var(--texto-titulo);
+  font-weight: var(--peso-normal);
+  line-height: var(--interlineado-titulo);
+}
+
+.intro__pasos {
+  display: grid;
+  gap: var(--espacio-sm);
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada paso lleva un punto del color de su modo: caramelo para trabajar,
+   azul para descansar y crema para el resto. El color refuerza el texto. */
+.intro__paso {
+  position: relative;
+  padding-left: var(--espacio-md);
+}
+
+.intro__paso::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc((1lh - var(--tamano-punto)) / 2); /* centrado en la primera línea (1lh = alto de línea) */
+  width: var(--tamano-punto);
+  height: var(--tamano-punto);
+  border-radius: 50%;
+  background-color: var(--color-texto-secundario);
+}
+
+.intro__paso--trabajo::before {
+  background-color: var(--color-trabajo);
+}
+
+.intro__paso--descanso::before {
+  background-color: var(--color-descanso);
+}
+
+/* Todo lo que aparece por pasos empieza invisible y un poco más abajo. */
+.intro__titulo,
+.intro__paso,
+.intro__empezar {
+  opacity: 0;
+  translate: 0 var(--intro-subida);
+  transition:
+    opacity calc(var(--intro-ritmo) * 1.5) ease-out,
+    translate calc(var(--intro-ritmo) * 1.5) ease-out,
+    visibility 0s;
+}
+
+.escena-2 .intro__titulo,
+.escena-2 .intro__paso:nth-child(1),
+.escena-3 .intro__paso:nth-child(2),
+.escena-4 .intro__paso:nth-child(3),
+.escena-5 .intro__empezar {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* El título entra un poco antes que su paso, como en una cascada. */
+.escena-2 .intro__paso:nth-child(1) {
+  transition-delay: calc(var(--intro-ritmo) * 0.5);
+}
+
+/* Empezar no se puede enfocar hasta que se ve (visibility), para que el foco
+   del teclado nunca esté en algo invisible. */
+.intro__empezar {
+  justify-self: start;
+  min-width: calc(var(--espacio-2xl) * 3);
+  visibility: hidden;
+}
+
+.escena-5 .intro__empezar {
+  visibility: visible;
+}
+
+/* ============================================================
+   9. ENTRADA DE LA APP
+   Al cerrar la introducción, la pantalla se construye en cascada
+   alrededor de la taza: primero la taza, luego lo demás.
+   ============================================================ */
+
+[data-entrada] .cabecera,
+[data-entrada] .selector-modo,
+[data-entrada] .taza,
+[data-entrada] .controles,
+[data-entrada] .contador {
+  animation: entrar calc(var(--intro-ritmo) * 1.5) ease-out backwards;
+  animation-delay: calc(var(--intro-ritmo) * var(--orden) * 0.4);
+}
+
+[data-entrada] .taza       { --orden: 0; }
+[data-entrada] .selector-modo { --orden: 1; }
+[data-entrada] .controles  { --orden: 2; }
+[data-entrada] .contador   { --orden: 3; }
+[data-entrada] .cabecera   { --orden: 4; }
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    translate: 0 var(--intro-subida);
+  }
+}
+
+/* La taza no sube: crece un poco, como si se posara en la mesa. */
+[data-entrada] .taza {
+  animation-name: entrar-taza;
+}
+
+@keyframes entrar-taza {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
+/* ============================================================
+   10. PANTALLAS ANCHAS (desde 40rem = 640px)
    Un solo breakpoint: el reloj ya es fluido gracias a clamp().
    (Las media queries no admiten variables CSS, por eso 40rem va escrito aquí.)
    ============================================================ */
@@ -429,5 +672,22 @@ input {
   /* El principal sigue siendo el más grande, aunque ya no ocupe todo el ancho. */
   .boton--principal {
     min-width: calc(var(--espacio-2xl) * 3); /* 192px */
+  }
+
+  /* Introducción: la taza a la izquierda, más grande (hay sitio), y el texto a la derecha. */
+  .taza--intro {
+    --taza-tamano: var(--taza-tamano-intro-ancha);
+  }
+
+  .intro {
+    grid-template-columns: auto minmax(0, var(--ancho-lectura));
+    justify-content: center;
+    align-items: center;
+    gap: var(--espacio-2xl);
+  }
+
+  .intro__saltar {
+    top: var(--espacio-md);
+    right: var(--espacio-lg);
   }
 }

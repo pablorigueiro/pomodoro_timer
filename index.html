@@ -21,9 +21,11 @@
 <!-- data-modo: lo usa tokens.css para cambiar el color de acento (trabajo / descanso).
      data-estado: inicial | corriendo | pausado. Lo cambiará app.js y lo usará styles.css. -->
 <body data-modo="trabajo" data-estado="inicial">
-  <!-- Cabecera discreta: solo el nombre de la app (los ajustes están fuera del MVP) -->
+  <!-- Cabecera discreta: el nombre de la app y un botón para volver a ver la introducción
+       (los ajustes están fuera del MVP) -->
   <header class="cabecera">
     <h1 class="cabecera__titulo">Pomodoro Timer</h1>
+    <button type="button" class="boton-texto" id="boton-intro">Cómo funciona</button>
   </header>
 
   <main class="temporizador">
@@ -66,6 +68,43 @@
     <!-- Región viva: está vacía al cargar. app.js escribe aquí solo los avisos importantes
          (fin de ciclo, cambio de modo) y el lector de pantalla los lee una vez. -->
     <p class="solo-lector" id="anuncio" role="status"></p>
+
+    <!-- Introducción (onboarding): se abre sola la primera vez y con "Cómo funciona".
+         <dialog> abierto con showModal() es una ventana modal nativa: mantiene el foco
+         del teclado dentro, se cierra con Esc y oculta el resto de la página a los
+         lectores de pantalla mientras está abierta. Va dentro de <main> para que
+         su contenido pertenezca a una región de la página.
+         Al abrirse, app.js pone el foco en el propio dialog (tabindex="-1" lo permite sin
+         meterlo en el orden de Tab): el lector de pantalla anuncia su título, y "Saltar"
+         no aparece marcado sin motivo. -->
+    <dialog class="intro" id="intro" aria-labelledby="intro-titulo" tabindex="-1">
+      <button type="button" class="boton-texto intro__saltar" id="intro-saltar">Saltar</button>
+
+      <!-- La taza de la introducción: solo ilustra (aria-hidden), no es el temporizador.
+           Los números cuentan solos; un lector de pantalla no debe leerlos. -->
+      <div class="taza taza--intro" id="intro-taza" data-modo="trabajo" aria-hidden="true">
+        <div class="taza__vapor">
+          <span></span><span></span><span></span>
+        </div>
+        <span class="reloj" id="intro-reloj">00:00</span>
+      </div>
+
+      <div class="intro__texto">
+        <h2 class="intro__titulo" id="intro-titulo">Un temporizador para concentrarte sin agobios</h2>
+
+        <!-- Es una secuencia (se trabaja, se descansa y se repite), por eso es una lista ordenada.
+             role="list": Safari deja de anunciarla como lista si se le quitan las viñetas con CSS.
+             El validador lo ve redundante; la línea siguiente le indica que es a propósito. -->
+        <!-- [html-validate-disable-next no-redundant-role, prefer-native-element] -->
+        <ol class="intro__pasos" role="list">
+          <li class="intro__paso intro__paso--trabajo">Trabaja 25 minutos en una sola tarea.</li>
+          <li class="intro__paso intro__paso--descanso">Descansa 5 minutos: estírate o sírvete otro café.</li>
+          <li class="intro__paso">Cada bloque de trabajo terminado suma un pomodoro.</li>
+        </ol>
+
+        <button type="button" class="boton boton--principal intro__empezar" id="intro-empezar">Empezar</button>
+      </div>
+    </dialog>
   </main>
 
   <script src="js/app.js" defer></script>

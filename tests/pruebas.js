@@ -30,8 +30,17 @@ let d;             // document de la app
 
 const esperar = (ms) => new Promise((resolver) => setTimeout(resolver, ms));
 
+const CLAVE_INTRO = 'pomodoro:intro-vista';
+
 // Carga la app de cero y le pone el reloj falso y el espía de sonido.
-function cargarApp() {
+// Por defecto marca la introducción como vista, para que no tape los botones.
+// (La página de pruebas y la app comparten localStorage: son del mismo sitio.)
+function cargarApp({ conIntro = false } = {}) {
+  if (conIntro) {
+    localStorage.removeItem(CLAVE_INTRO);
+  } else {
+    localStorage.setItem(CLAVE_INTRO, 'si');
+  }
   return new Promise((resolver) => {
     marco.onload = () => {
       w = marco.contentWindow;
@@ -212,6 +221,34 @@ async function pruebas() {
   w.cambiarModo('trabajo'); // aunque el selector está bloqueado, la lógica también lo impide
   await esperar(50);
   comprobar('con el reloj corriendo no se puede cambiar de modo', modoApp(), 'descanso');
+
+  grupo('Introducción (onboarding)');
+  await cargarApp({ conIntro: true });
+  const dialogo = () => $('#intro');
+  comprobar('la primera visita abre la introducción', dialogo().open, true);
+  comprobar('el reloj de la app sigue en 25:00 detrás', reloj(), '25:00');
+  comprobar('el foco empieza en la propia introducción', d.activeElement.id, 'intro');
+  // La cuenta del trabajo va de 0,9 s a 2,7 s y la del descanso empieza a los 3 s.
+  await esperar(2850);
+  comprobar('a mitad de escena el reloj de la taza ya contó hasta 25:00', $('#intro-reloj').textContent, '25:00');
+  await esperar(3000);
+  comprobar('al final la taza está en descanso, 05:00', [$('#intro-taza').dataset.modo, $('#intro-reloj').textContent], ['descanso', '05:00']);
+  comprobar('al final se ve el botón Empezar', w.getComputedStyle($('#intro-empezar')).visibility, 'visible');
+  $('#intro-empezar').click();
+  await esperar(900);
+  comprobar('Empezar cierra la introducción', dialogo().open, false);
+  comprobar('se recuerda que ya se vio', localStorage.getItem(CLAVE_INTRO), 'si');
+  comprobar('el foco pasa a Iniciar', d.activeElement.id, 'boton-principal');
+
+  await cargarApp({ conIntro: false });
+  comprobar('en la siguiente visita no se abre', $('#intro').open, false);
+  $('#boton-intro').click();
+  await esperar(50);
+  comprobar('"Cómo funciona" la vuelve a abrir', $('#intro').open, true);
+  $('#intro-saltar').click();
+  await esperar(900);
+  comprobar('"Saltar" la cierra', $('#intro').open, false);
+  comprobar('la app sigue intacta (25:00, Trabajo, contador 0)', [reloj(), modoApp(), contador()], ['25:00', 'trabajo', '0']);
 }
 
 // ------------------------------------------------------------
