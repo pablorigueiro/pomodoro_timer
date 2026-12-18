@@ -37,6 +37,55 @@
   </header>
 
   <main class="pagina">
+    <!-- Ajustes: cuánto dura cada modo. Una franja de tarjetas pequeñas bajo la cabecera.
+         Son radios nativos (una opción de varias) más un campo numérico para "Custom".
+         Mientras el reloj corre o está en pausa, app.js desactiva todo el fieldset
+         y muestra la nota "Reset to change". Se guardan en el navegador (localStorage). -->
+    <fieldset class="ajustes" id="ajustes">
+      <legend class="solo-lector">Session length</legend>
+      <fieldset class="ajuste" id="ajuste-trabajo">
+        <legend class="etiqueta ajuste__leyenda">Study</legend>
+        <div class="pildoras ajuste__opciones">
+            <input type="radio" name="duracion-trabajo" id="trabajo-25" value="25" checked>
+            <label for="trabajo-25">25 min</label>
+            <input type="radio" name="duracion-trabajo" id="trabajo-45" value="45">
+            <label for="trabajo-45">45 min</label>
+            <input type="radio" name="duracion-trabajo" id="trabajo-50" value="50">
+            <label for="trabajo-50">50 min</label>
+            <input type="radio" name="duracion-trabajo" id="trabajo-otra" value="otra">
+            <label for="trabajo-otra">Custom</label>
+        </div>
+        <!-- Solo se ve con "Custom". El error se anuncia (aria-live) y queda unido al campo
+             con aria-describedby, para que se lea también al volver a él. -->
+        <div class="ajuste__personalizada" id="trabajo-personalizada" hidden>
+          <label class="ajuste__campo-etiqueta" for="trabajo-minutos">Minutes (1–90)</label>
+          <input class="campo" type="number" id="trabajo-minutos" min="1" max="90" step="1" inputmode="numeric" aria-describedby="trabajo-error">
+          <p class="ajuste__error" id="trabajo-error" aria-live="polite"></p>
+        </div>
+      </fieldset>
+      <fieldset class="ajuste" id="ajuste-descanso">
+        <legend class="etiqueta ajuste__leyenda">Break</legend>
+        <div class="pildoras ajuste__opciones">
+            <input type="radio" name="duracion-descanso" id="descanso-5" value="5" checked>
+            <label for="descanso-5">5 min</label>
+            <input type="radio" name="duracion-descanso" id="descanso-10" value="10">
+            <label for="descanso-10">10 min</label>
+            <input type="radio" name="duracion-descanso" id="descanso-15" value="15">
+            <label for="descanso-15">15 min</label>
+            <input type="radio" name="duracion-descanso" id="descanso-otra" value="otra">
+            <label for="descanso-otra">Custom</label>
+        </div>
+        <!-- Solo se ve con "Custom". El error se anuncia (aria-live) y queda unido al campo
+             con aria-describedby, para que se lea también al volver a él. -->
+        <div class="ajuste__personalizada" id="descanso-personalizada" hidden>
+          <label class="ajuste__campo-etiqueta" for="descanso-minutos">Minutes (1–30)</label>
+          <input class="campo" type="number" id="descanso-minutos" min="1" max="30" step="1" inputmode="numeric" aria-describedby="descanso-error">
+          <p class="ajuste__error" id="descanso-error" aria-live="polite"></p>
+        </div>
+      </fieldset>
+      <p class="ajustes__nota" id="ajustes-nota" hidden>Reset to change</p>
+    </fieldset>
+
     <!-- El temporizador: en escritorio, dos columnas (texto y controles a la izquierda,
          ilustración a la derecha); en móvil, la ilustración arriba. -->
     <section class="temporizador" id="temporizador" aria-labelledby="titulo-modo">
@@ -54,7 +103,7 @@
         <!-- Selector de modo: radios nativos dentro de un fieldset.
              "Elige una opción de dos" es justo lo que es un grupo de radios.
              app.js pondrá disabled en el fieldset mientras el reloj corre. -->
-        <fieldset class="selector-modo" id="selector-modo">
+        <fieldset class="selector-modo pildoras" id="selector-modo">
           <legend class="solo-lector">Mode</legend>
 
           <input type="radio" name="modo" id="modo-trabajo" value="trabajo" checked>

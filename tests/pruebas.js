@@ -33,9 +33,16 @@ const esperar = (ms) => new Promise((resolver) => setTimeout(resolver, ms));
 const CLAVE_INTRO = 'pomodoro:intro-vista';
 
 // Carga la app de cero y le pone el reloj falso y el espía de sonido.
-// Por defecto marca la introducción como vista, para que no tape los botones.
+// Por defecto marca la introducción como vista, para que no tape los botones,
+// y borra lo que la app guarda (duraciones, tareas), para que cada grupo empiece
+// limpio. Con conservarDatos se simula volver a abrir la página.
 // (La página de pruebas y la app comparten localStorage: son del mismo sitio.)
-function cargarApp({ conIntro = false } = {}) {
+function cargarApp({ conIntro = false, conservarDatos = false } = {}) {
+  if (!conservarDatos) {
+    Object.keys(localStorage)
+      .filter((clave) => clave.startsWith('pomodoro:') && clave !== CLAVE_INTRO)
+      .forEach((clave) => localStorage.removeItem(clave));
+  }
   if (conIntro) {
     localStorage.removeItem(CLAVE_INTRO);
   } else {
@@ -260,6 +267,81 @@ async function pruebas() {
   await esperar(900);
   comprobar('"Skip" la cierra', $('#intro').open, false);
   comprobar('la app sigue intacta (25:00, Focus, contador 0)', [reloj(), modoApp(), contador()], ['25:00', 'trabajo', '0']);
+
+  grupo('Ajustes de duración');
+  await cargarApp();
+  const elegirDuracion = (modo, valor) => $(`label[for="${modo}-${valor}"]`).click();
+  // Escribe en el campo como una persona: 'input' con cada cambio y 'change' al terminar.
+  const escribirMinutos = (modo, valor) => {
+    const campo = $(`#${modo}-minutos`);
+    campo.value = valor;
+    campo.dispatchEvent(new w.Event('input', { bubbles: true }));
+    campo.dispatchEvent(new w.Event('change', { bubbles: true }));
+  };
+  const marcada = (modo) => $(`input[name="duracion-${modo}"]:checked`).value;
+  const errorDe = (modo) => [$(`#${modo}-minutos`).getAttribute('aria-invalid'), $(`#${modo}-error`).textContent];
+
+  comprobar('por defecto, Study 25 y Break 5', [marcada('trabajo'), marcada('descanso')], ['25', '5']);
+  comprobar('el campo Custom está oculto', $('#trabajo-personalizada').hidden, true);
+  comprobar('los ajustes empiezan desbloqueados', [$('#ajustes').disabled, $('#ajustes-nota').hidden], [false, true]);
+  elegirDuracion('trabajo', 45);
+  comprobar('elegir 45 cambia el reloj y la pestaña al momento', [reloj(), d.title], ['45:00', '45:00 · Focus']);
+  elegirDuracion('descanso', 10);
+  comprobar('cambiar Break no toca el reloj de Focus', reloj(), '45:00');
+  elegirModo('descanso');
+  comprobar('en Break, el reloj usa los 10 minutos', reloj(), '10:00');
+  elegirModo('trabajo');
+  comprobar('se guarda en el navegador', JSON.parse(localStorage.getItem('pomodoro:duraciones')), { trabajo: 45, descanso: 10 });
+
+  elegirDuracion('trabajo', 'otra');
+  comprobar('Custom muestra el campo con la duración actual', [$('#trabajo-personalizada').hidden, $('#trabajo-minutos').value], [false, '45']);
+  comprobar('el campo tiene etiqueta, límites y el error unido', [
+    $('label[for="trabajo-minutos"]').textContent, $('#trabajo-minutos').min, $('#trabajo-minutos').max,
+    $('#trabajo-minutos').getAttribute('aria-describedby'),
+  ], ['Minutes (1–90)', '1', '90', 'trabajo-error']);
+  escribirMinutos('trabajo', '7');
+  comprobar('escribir 7 pone el reloj en 07:00', reloj(), '07:00');
+  escribirMinutos('trabajo', '0');
+  comprobar('0 no vale: error y el reloj no cambia', [...errorDe('trabajo'), reloj()], ['true', 'Enter a whole number from 1 to 90.', '07:00']);
+  escribirMinutos('trabajo', '91');
+  comprobar('91 tampoco (máximo 90)', [errorDe('trabajo')[0], reloj()], ['true', '07:00']);
+  escribirMinutos('trabajo', '2.5');
+  comprobar('ni decimales', [errorDe('trabajo')[0], reloj()], ['true', '07:00']);
+  escribirMinutos('trabajo', '');
+  comprobar('ni vacío', [errorDe('trabajo')[0], reloj()], ['true', '07:00']);
+  escribirMinutos('trabajo', '3');
+  comprobar('un valor válido quita el error', [...errorDe('trabajo'), reloj()], ['false', '', '03:00']);
+  elegirDuracion('descanso', 'otra');
+  escribirMinutos('descanso', '31');
+  comprobar('Break admite hasta 30', errorDe('descanso'), ['true', 'Enter a whole number from 1 to 30.']);
+  escribirMinutos('descanso', '12');
+  comprobar('12 minutos de Break sí valen', errorDe('descanso'), ['false', '']);
+
+  pulsarPrincipal();
+  comprobar('con el reloj en marcha, los ajustes se bloquean', [$('#ajustes').disabled, $('#ajustes-nota').hidden, $('#ajustes-nota').textContent], [true, false, 'Reset to change']);
+  pulsarPrincipal();
+  comprobar('en pausa siguen bloqueados', $('#ajustes').disabled, true);
+  pulsarReiniciar();
+  comprobar('Reset los desbloquea', [$('#ajustes').disabled, $('#ajustes-nota').hidden], [false, true]);
+  pulsarPrincipal();
+  await avanzar(3 * 60 * 1000);
+  comprobar('al terminar, el aviso usa los minutos elegidos', $('#anuncio').textContent,
+    "Focus session done. You've brewed 1 pomodoro. Break time, 12 minutes. Press Start when you're ready.");
+  comprobar('Break empieza en 12:00 y los ajustes se desbloquean', [reloj(), d.title, $('#ajustes').disabled], ['12:00', "Time's up! 12:00 · Break", false]);
+
+  await cargarApp({ conservarDatos: true });
+  comprobar('al volver, se recuerdan las duraciones', [reloj(), marcada('trabajo'), $('#trabajo-minutos').value, marcada('descanso'), $('#descanso-minutos').value],
+    ['03:00', 'otra', '3', 'otra', '12']);
+  $('#boton-intro').click();
+  await esperar(50);
+  comprobar('la introducción usa las duraciones elegidas', [...d.querySelectorAll('.intro__paso')].slice(0, 2).map((li) => li.textContent), [
+    'Focus for 3 minutes on a single task.',
+    'Take a 12-minute break: stretch or pour another coffee.',
+  ]);
+
+  localStorage.setItem('pomodoro:duraciones', '{"trabajo": 500, "descanso"');
+  await cargarApp({ conservarDatos: true });
+  comprobar('si lo guardado está roto, vuelve a 25 y 5', [reloj(), marcada('trabajo'), marcada('descanso')], ['25:00', '25', '5']);
 }
 
 // ------------------------------------------------------------

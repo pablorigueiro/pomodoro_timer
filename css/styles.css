@@ -67,10 +67,10 @@ input {
 
 /* Oculta algo a la vista, pero no a los lectores de pantalla.
    (display: none o visibility: hidden lo ocultarían también para ellos.)
-   También oculta el círculo de los radios del selector de modo: siguen siendo
+   También oculta el círculo de los radios con aspecto de píldora: siguen siendo
    enfocables y se usan con las flechas, pero lo que se ve es su etiqueta. */
 .solo-lector,
-.selector-modo input {
+.pildoras input {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -220,8 +220,8 @@ input {
 .temporizador {
   display: flex;
   flex-direction: column;
-  gap: var(--espacio-xl);
-  padding-block: var(--espacio-lg);
+  gap: var(--espacio-lg);
+  padding-block: var(--espacio-md);
   scroll-margin-top: var(--espacio-md); /* al llegar con el enlace "Timer", deja aire arriba */
 }
 
@@ -245,18 +245,22 @@ input {
 }
 
 /* ============================================================
-   5. SELECTOR DE MODO (radios con aspecto de píldoras)
+   5. PÍLDORAS (radios nativos con aspecto de píldora)
+   Las usan el selector de modo y las duraciones de los ajustes.
    ============================================================ */
 
-.selector-modo {
+.pildoras {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--espacio-xs);
+  min-width: 0;
   padding: 0;
   border: 0;
+  margin: 0;
 }
 
 /* Las opciones no elegidas son solo texto; la elegida va rellena en espresso. */
-.selector-modo label {
+.pildoras label {
   display: inline-flex;
   align-items: center;
   min-height: var(--tactil-minimo);
@@ -264,6 +268,7 @@ input {
   border-radius: var(--radio-completo);
   color: var(--color-texto-secundario);
   font-size: var(--texto-pequeno);
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background-color var(--transicion-rapida),
@@ -272,25 +277,135 @@ input {
 
 /* Opción elegida: relleno espresso y texto crema. No depende solo del color:
    cambia el relleno entero. */
-.selector-modo input:checked + label {
+.pildoras input:checked + label {
   background-color: var(--color-espresso);
   color: var(--color-sobre-espresso);
 }
 
 /* El radio está oculto, así que el anillo de foco se dibuja en su etiqueta. */
-.selector-modo input:focus-visible + label {
+.pildoras input:focus-visible + label {
   outline: var(--foco-grosor) solid var(--color-foco);
   outline-offset: var(--foco-separacion);
 }
 
-/* Mientras el reloj corre, app.js desactiva el fieldset.
-   La opción elegida se sigue viendo (el modo debe leerse siempre). */
-.selector-modo:disabled label {
+/* Desactivadas (el reloj corre): la opción elegida se sigue viendo, porque el
+   modo y la duración deben poder leerse siempre. */
+.pildoras input:disabled + label {
   cursor: not-allowed;
 }
 
-.selector-modo:disabled input:not(:checked) + label {
+.pildoras input:disabled:not(:checked) + label {
   color: var(--color-deshabilitado-texto);
+}
+
+/* ============================================================
+   5 B. AJUSTES (duración de cada modo)
+   Una franja de tarjetas pequeñas bajo la cabecera.
+   ============================================================ */
+
+.ajustes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espacio-sm);
+  min-width: 0;
+  margin: 0;
+  padding: var(--espacio-xs) 0 0;
+  border: 0;
+}
+
+/* En móvil, la leyenda va encima de las píldoras; desde 40rem, a su izquierda
+   (ver sección 12). El campo "Custom" ocupa siempre una fila entera debajo. */
+.ajuste {
+  display: grid;
+  align-items: center;
+  gap: var(--espacio-xs) var(--espacio-sm);
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0;
+  padding: var(--espacio-sm) var(--espacio-sm) var(--espacio-xs);
+  border: 0;
+  border-radius: var(--radio-pequeno);
+  background-color: var(--color-superficie);
+  box-shadow: var(--sombra-suave);
+}
+
+/* La leyenda flota para quedarse DENTRO de la tarjeta (por defecto se coloca
+   encima del borde del fieldset). Cada tarjeta lleva el color de su modo. */
+.ajuste__leyenda {
+  float: left;
+  padding: 0;
+  color: var(--color-trabajo);
+}
+
+#ajuste-descanso .ajuste__leyenda {
+  color: var(--color-descanso);
+}
+
+/* En la tarjeta caben cuatro píldoras más estrechas. */
+.ajuste__opciones {
+  gap: var(--espacio-xs) 0;
+}
+
+.ajuste__opciones label {
+  padding-inline: calc(var(--espacio-xs) * 1.5);
+}
+
+.ajuste__personalizada {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-xs) var(--espacio-sm);
+}
+
+.ajuste__personalizada[hidden] {
+  display: none;
+}
+
+.ajustes__nota {
+  align-self: center;
+}
+
+.ajuste__campo-etiqueta,
+.ajustes__nota {
+  font-size: var(--texto-pequeno);
+  color: var(--color-texto-secundario);
+}
+
+/* Campo numérico: píldora con borde fino, como el botón secundario. */
+.campo {
+  width: calc(var(--espacio-2xl) * 1.5);
+  min-height: var(--tactil-minimo);
+  padding: 0 var(--espacio-sm);
+  border: var(--borde-grosor) solid var(--color-borde);
+  border-radius: var(--radio-completo);
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.campo:disabled {
+  background-color: var(--color-deshabilitado-fondo);
+  color: var(--color-deshabilitado-texto);
+  cursor: not-allowed;
+}
+
+/* Valor no válido: el borde se engrosa y cambia de color, y el mensaje lo explica
+   con palabras (no se depende solo del color). */
+.campo[aria-invalid="true"] {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 var(--borde-grosor) var(--color-error);
+}
+
+.ajuste__error {
+  flex-basis: 100%;
+  font-size: var(--texto-pequeno);
+  color: var(--color-error);
+}
+
+.ajuste__error:empty {
+  display: none;
 }
 
 /* ============================================================
@@ -387,7 +502,7 @@ input {
     background-color: var(--color-superficie);
   }
 
-  .selector-modo:not(:disabled) input:not(:checked) + label:hover,
+  .pildoras input:not(:disabled):not(:checked) + label:hover,
   .enlace-etiqueta:hover {
     color: var(--color-texto);
   }
@@ -932,7 +1047,8 @@ input {
    ============================================================ */
 
 [data-entrada] .cabecera,
-[data-entrada] .etiqueta,
+[data-entrada] .ajustes,
+[data-entrada] .temporizador__texto > .etiqueta,
 [data-entrada] .titulo-modo,
 [data-entrada] .selector-modo,
 [data-entrada] .reloj,
@@ -943,14 +1059,16 @@ input {
   animation-delay: calc(var(--intro-ritmo) * var(--orden) * 0.4);
 }
 
-[data-entrada] .etiqueta,
+/* Orden: ajustes → título y reloj → vaso → controles → tareas. */
+[data-entrada] .cabecera,
+[data-entrada] .ajustes                   { --orden: 0; }
+[data-entrada] .temporizador__texto > .etiqueta,
 [data-entrada] .titulo-modo,
 [data-entrada] .selector-modo,
-[data-entrada] .reloj                     { --orden: 0; }
-[data-entrada] .temporizador__ilustracion { --orden: 1; }
+[data-entrada] .reloj                     { --orden: 1; }
+[data-entrada] .temporizador__ilustracion { --orden: 2; }
 [data-entrada] .controles,
-[data-entrada] .contador                  { --orden: 2; }
-[data-entrada] .cabecera                  { --orden: 3; }
+[data-entrada] .contador                  { --orden: 3; }
 
 @keyframes entrar {
   from {
@@ -976,6 +1094,12 @@ input {
 
   .pagina {
     padding-inline: var(--espacio-lg);
+  }
+
+  .ajuste {
+    flex: 0 1 auto;
+    grid-template-columns: auto 1fr;
+    padding: var(--espacio-sm) var(--espacio-md);
   }
 
   .intro {

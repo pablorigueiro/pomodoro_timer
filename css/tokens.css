@@ -40,7 +40,10 @@
   --color-espresso-pulsado: #201611; /* crema encima: 15.51:1 */
   --color-sobre-espresso:   #F5EFE6; /* crema sobre espresso: 14.17:1 */
 
-  /* Deshabilitado */
+  /* Error de un campo (duración fuera de rango): óxido, distinto del caramelo */
+  --color-error:            #9B3A2B;
+
+    /* Deshabilitado */
   --color-deshabilitado-fondo: #ECE4D9;
   --color-deshabilitado-texto: #6E6259; /* 4.69:1 sobre su fondo, 5.17:1 sobre el fondo de la página */
 
@@ -125,7 +128,7 @@
   --grano-alto:    0.75rem;
 
   /* El vaso: alto y visto de frente. Las medidas internas son proporciones de su ancho. */
-  --vaso-ancho:             clamp(9.5rem, 40vw, 14rem);
+  --vaso-ancho:             clamp(6rem, 26vw, 14rem); /* en móvil, más pequeño: el reloj debe verse sin desplazarse */
   --vaso-ancho-intro:       clamp(8rem, 34vw, 11rem);
   --vaso-ancho-intro-ancha: 15rem;
   --vaso-proporcion:        0.6;   /* ancho / alto */

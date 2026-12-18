@@ -16,10 +16,18 @@
 // 1. CONFIGURACIÓN
 // ============================================================
 
-const DURACIONES_MS = {
-  trabajo: 25 * 60 * 1000,
-  descanso: 5 * 60 * 1000,
+// Duraciones: las elige la persona en los ajustes (25/45/50 o Custom para Focus,
+// 5/10/15 o Custom para Break) y se guardan en el navegador.
+const MINUTOS_POR_DEFECTO = { trabajo: 25, descanso: 5 };
+const LIMITES_MINUTOS = {
+  trabajo: { min: 1, max: 90 },
+  descanso: { min: 1, max: 30 },
 };
+const CLAVE_DURACIONES = 'pomodoro:duraciones';
+
+// Duración de cada modo en milisegundos. Sale de los ajustes guardados (o de los
+// valores por defecto) y cambia cuando se elige otra duración.
+const DURACIONES_MS = leerDuracionesGuardadas();
 
 // Nombres visibles de cada modo (la interfaz está en inglés).
 const NOMBRES_MODO = {
@@ -68,7 +76,20 @@ const elementos = {
   botonReiniciar: document.getElementById('boton-reiniciar'),
   contador: document.getElementById('contador'),
   anuncio: document.getElementById('anuncio'),
+  ajustes: document.getElementById('ajustes'),
+  notaAjustes: document.getElementById('ajustes-nota'),
 };
+
+// Controles de duración de cada modo: radios, caja "Custom", campo y mensaje de error.
+const controlesDuracion = {};
+['trabajo', 'descanso'].forEach((modo) => {
+  controlesDuracion[modo] = {
+    radios: document.querySelectorAll(`input[name="duracion-${modo}"]`),
+    caja: document.getElementById(`${modo}-personalizada`),
+    campo: document.getElementById(`${modo}-minutos`),
+    error: document.getElementById(`${modo}-error`),
+  };
+});
 
 // ============================================================
 // 3. ESTADO
@@ -204,6 +225,12 @@ function pintar() {
 
   // Mientras corre no se puede cambiar de modo (prevención de errores).
   elementos.selectorModo.disabled = estado.fase === 'corriendo';
+
+  // Las duraciones solo se cambian con el reloj en su punto de partida: si no,
+  // el ciclo en marcha quedaría a medias con otra duración.
+  const ajustesBloqueados = estado.fase !== 'inicial';
+  elementos.ajustes.disabled = ajustesBloqueados;
+  elementos.notaAjustes.hidden = !ajustesBloqueados;
 
   elementos.botonPrincipal.textContent = TEXTO_BOTON_PRINCIPAL[estado.fase];
 
@@ -348,6 +375,80 @@ function textoPomodoros(n) {
 // 1 → "1 minute", 5 → "5 minutes"
 function textoMinutos(n) {
   return `${n} ${n === 1 ? 'minute' : 'minutes'}`;
+}
+
+// ============================================================
+// 6 B. AJUSTES: duración de cada modo
+// ============================================================
+
+// Devuelve los minutos si el valor es un número entero dentro del rango del modo;
+// si no, null.
+function minutosValidos(modo, valor) {
+  if (valor === '' || valor === null || valor === undefined) return null;
+  const numero = Number(valor);
+  const { min, max } = LIMITES_MINUTOS[modo];
+  return Number.isInteger(numero) && numero >= min && numero <= max ? numero : null;
+}
+
+// localStorage va dentro de try: algunos navegadores lo bloquean (modos privados).
+// Si lo guardado no es válido, se usan los valores por defecto.
+function leerDuracionesGuardadas() {
+  let guardado = null;
+  try {
+    guardado = JSON.parse(localStorage.getItem(CLAVE_DURACIONES));
+  } catch {
+    guardado = null;
+  }
+  const duraciones = {};
+  ['trabajo', 'descanso'].forEach((modo) => {
+    const minutos = minutosValidos(modo, guardado?.[modo]) ?? MINUTOS_POR_DEFECTO[modo];
+    duraciones[modo] = minutos * 60 * 1000;
+  });
+  return duraciones;
+}
+
+function guardarDuraciones() {
+  try {
+    localStorage.setItem(
+      CLAVE_DURACIONES,
+      JSON.stringify({ trabajo: minutosDe('trabajo'), descanso: minutosDe('descanso') })
+    );
+  } catch {
+    // Sin localStorage, la duración vale para esta visita y no se recuerda. No pasa nada.
+  }
+}
+
+// Cambia la duración de un modo. Con el reloj en su punto de partida, el reloj
+// se actualiza al momento (si es el modo que se está viendo).
+function cambiarDuracion(modo, minutos) {
+  if (estado.fase !== 'inicial') return; // seguridad extra: el fieldset ya está desactivado
+  DURACIONES_MS[modo] = minutos * 60 * 1000;
+  guardarDuraciones();
+  estado.restanteMs = DURACIONES_MS[estado.modo];
+  pintar();
+}
+
+// Pone los controles de acuerdo con las duraciones (al cargar la página).
+// Si los minutos no son una de las opciones, se marca "Custom" con su número.
+function pintarAjustes() {
+  ['trabajo', 'descanso'].forEach((modo) => {
+    const { radios, caja, campo } = controlesDuracion[modo];
+    const minutos = minutosDe(modo);
+    const opcion = [...radios].find((radio) => radio.value === String(minutos));
+    radios.forEach((radio) => {
+      radio.checked = opcion ? radio === opcion : radio.value === 'otra';
+    });
+    caja.hidden = Boolean(opcion);
+    campo.value = minutos;
+  });
+}
+
+// Muestra u oculta el error de un campo. El mensaje dice cómo arreglarlo.
+function marcarError(modo, hayError) {
+  const { campo, error } = controlesDuracion[modo];
+  const { min, max } = LIMITES_MINUTOS[modo];
+  campo.setAttribute('aria-invalid', String(hayError));
+  error.textContent = hayError ? `Enter a whole number from ${min} to ${max}.` : '';
 }
 
 // ============================================================
@@ -589,6 +690,38 @@ elementos.botonPrincipal.addEventListener('click', () => {
 
 elementos.botonReiniciar.addEventListener('click', reiniciar);
 
+// Ajustes de duración.
+Object.entries(controlesDuracion).forEach(([modo, { radios, caja, campo }]) => {
+  radios.forEach((radio) => {
+    radio.addEventListener('change', () => {
+      const esPersonalizada = radio.value === 'otra';
+      caja.hidden = !esPersonalizada;
+      if (esPersonalizada) {
+        // "Custom" empieza con la duración actual: no cambia nada hasta que se escribe otra.
+        campo.value = minutosDe(modo);
+        marcarError(modo, false);
+      } else {
+        marcarError(modo, false);
+        cambiarDuracion(modo, Number(radio.value));
+      }
+    });
+  });
+
+  // Mientras se escribe, se aplica en cuanto el número es válido...
+  campo.addEventListener('input', () => {
+    const minutos = minutosValidos(modo, campo.value);
+    if (minutos !== null) {
+      marcarError(modo, false);
+      cambiarDuracion(modo, minutos);
+    }
+  });
+  // ...y el error se enseña al terminar (al salir del campo o pulsar Enter),
+  // no con cada tecla: así no se regaña a medio escribir.
+  campo.addEventListener('change', () => {
+    marcarError(modo, minutosValidos(modo, campo.value) === null);
+  });
+});
+
 // 'change' salta al elegir un radio con el ratón, el dedo o las flechas del teclado.
 elementos.radiosModo.forEach((radio) => {
   radio.addEventListener('change', () => cambiarModo(radio.value));
@@ -622,6 +755,7 @@ intro.dialogo.addEventListener('close', () => {
 // ============================================================
 
 // Pone la pantalla de acuerdo con el estado inicial (título de la pestaña incluido).
+pintarAjustes();
 pintar();
 
 // La primera vez que se abre la página, se presenta la app.
