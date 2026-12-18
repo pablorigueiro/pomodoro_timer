@@ -70,7 +70,7 @@ Fecha: 17/12/2026 · Navegador: Chrome (macOS)
 | Reloj legible a un brazo de distancia | Tamaño medido: 72 px (320), 79 px (360), 144 px (1280) | 🟡 Confirmar en un móvil real |
 | **General** | | |
 | Funciona en Chrome, Firefox y Safari | Chrome ✅ | ⬜ Firefox y Safari |
-| Sin errores en la consola | Puppeteer: consola vacía en local tras arreglar el favicon (ver sección 4) | 🟡 Confirmar en la web publicada tras el push |
+| Sin errores en la consola | Puppeteer: consola vacía en local y en la web publicada, tras arreglar el favicon (ver sección 4) | ✅ |
 | Publicado en GitHub Pages | La web publicada carga la última versión | ✅ |
 
 ## 3. Pruebas manuales pendientes
